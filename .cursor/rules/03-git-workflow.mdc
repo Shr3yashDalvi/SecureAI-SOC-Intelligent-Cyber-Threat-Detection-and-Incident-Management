@@ -1,0 +1,24 @@
+---
+description: Safe commit and push after each logical Cursor Agent task
+alwaysApply: true
+---
+
+# Git workflow
+
+After **every completed logical** Cursor Agent task that modifies project files (not after every keystroke):
+
+1. Run `git status` and review changed files.
+2. Never stage `.env`, secrets, credentials, API keys, private keys, unversioned model datasets, `.venv`, `node_modules`, or build output.
+3. Run applicable validation if it exists.
+4. Stage intended changes and create **one meaningful commit** per logical unit.
+5. Use conventional-style messages, for example:
+   - `docs: freeze phase 0 scope`
+   - `feat(auth): add JWT authentication`
+   - `feat(events): add security event ingestion`
+   - `fix(risk): correct score normalization`
+6. Push the **current branch** to `origin`.
+7. **Never** `git push --force`. Never amend/rewrite shared history without explicit user approval.
+8. If push fails because remote changes exist, **STOP** and explain. Do not force-push.
+9. Report changed files, commit SHA, branch, and push result.
+
+Do not update git config. Do not skip hooks unless the user explicitly asks. Prefer one commit per logical unit, not per line.

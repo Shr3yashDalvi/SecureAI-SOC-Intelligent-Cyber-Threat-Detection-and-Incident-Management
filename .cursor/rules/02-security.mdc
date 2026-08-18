@@ -1,0 +1,15 @@
+---
+description: Authentication, secrets, authorisation and response-action safety
+alwaysApply: true
+---
+
+# Security rules
+
+- Never store plaintext passwords. Use Argon2 when hashing is implemented.
+- Never hard-code JWT secrets. Never commit `.env`. Use environment variables.
+- Never expose tokens, passwords, or hashes in logs, API errors, or commits.
+- Validate **authorization on the backend**. Frontend role hiding is **not** authorization.
+- Validate all external input on the server (Pydantic). Do not trust client-supplied `role` or `user_id` for power.
+- Sensitive response actions (`LOCK_ACCOUNT`, session revoke, password reset, IP block, file restrict) require **explicit Admin approval** or **safe simulation**. Do not auto-execute them solely because ML produced a high score.
+- Account lock/unlock is an Admin capability, not an unsupervised model side effect.
+- Do not commit `*.pem`, `*.key`, `*.p12`, `*.pfx`, credentials, or private model datasets (`ml/data/raw/`, `ml/artifacts/private/`).

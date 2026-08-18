@@ -1,0 +1,50 @@
+# Secrets and environment
+.env
+.env.*
+!.env.example
+
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.venv/
+venv/
+.ipynb_checkpoints/
+*.egg-info/
+.coverage
+htmlcov/
+
+# Node / frontend
+node_modules/
+dist/
+build/
+coverage/
+
+# Logs
+*.log
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Editors
+.idea/
+.vscode/settings.local.json
+
+# Uploads and local data
+backend/uploads/
+uploads/
+
+# ML datasets and private artifacts (do not version large/raw data)
+ml/data/raw/
+ml/artifacts/private/
+
+# Keys and certificates
+*.pem
+*.key
+*.p12
+*.pfx

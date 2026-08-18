@@ -1,0 +1,15 @@
+---
+description: Layering rules for React, FastAPI, PostgreSQL, ML, detection and risk
+alwaysApply: true
+---
+
+# Architecture rules
+
+- **React never communicates directly with PostgreSQL.** The UI uses FastAPI REST (and later WebSockets only for notifications).
+- Keep business logic off the frontend. React may hide buttons; it must not be the source of truth for detection, risk, RBAC or incident transitions.
+- Keep database access isolated in backend persistence/service layers. Route handlers must not become an ad-hoc SQL dump.
+- Keep ML preprocessing at inference **consistent with training**. Do not score portal events with an unmapped IDS schema.
+- Isolation Forest does **not** output attack probability. Normalize its raw score to a 0–100 anomaly risk later; do not label the raw score as P(attack).
+- Keep detection, risk, alerts and incident logic **modular** (rules ≠ ML ≠ behaviour ≠ risk ≠ SOC workflow).
+- Combined risk uses the documented prototype weights until they are validated; do not hard-code demo CRITICAL without real scores.
+- FastAPI is the only application backend. Do not introduce Spring Boot or a second API stack.
