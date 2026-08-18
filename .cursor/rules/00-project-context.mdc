@@ -1,5 +1,5 @@
 ---
-description: SecureAI SOC project identity, Version 1 scope, team ownership, and phase discipline
+description: SecureAI SOC project identity, Version 1 scope, and phase discipline
 alwaysApply: true
 ---
 
@@ -9,9 +9,10 @@ Project: **SecureAI SOC: Intelligent Cyber Threat Detection and Incident Managem
 
 - Backend is **FastAPI only**. There is **no Spring Boot** and **no Java** backend.
 - Frontend is **React + TypeScript** (Vite). Database is **PostgreSQL**.
+- Academic team: four members. **Implementation is a single-developer codebase.** Do not create teammate handoff documents.
 - Read `PROJECT_STATUS.md` before implementing. Do not start later-phase work during an earlier phase.
-- Phase 0 is docs/foundation only: no FastAPI routes, React features, SQL migrations, JWT, ML training, Docker, or WebSockets until the status file moves forward.
-- Version 1 = demo company portal events (auth, access, files), six frozen threats, four detection signals, prototype risk scoring, SOC alerts/incidents. Future-scope items stay out of Version 1 (see `docs/phase-0/FUTURE_SCOPE.md`).
-- Ownership: Shreyash = ML/data; Avdhoot = auth/security/rules; Arya = core backend/pipeline/risk/SOC APIs; Ananya = frontend. Everyone must still understand the architecture.
-- Do not add unnecessary enterprise features (Kafka, Redis, multi-tenant SaaS, cloud, blockchain, AI investigator) unless a later phase explicitly includes them.
+- Phase 1 is detailed design: no FastAPI routes, React features, SQL migrations, JWT, ML training, Docker, or WebSockets until status moves to an implementation phase.
+- Version 1 = demo company portal events (auth, access, files), six frozen threats, four detection signals, prototype risk scoring, SOC alerts/incidents. Future-scope items stay out of Version 1 (`docs/phase-0/FUTURE_SCOPE.md`).
+- Do not add Kafka, Redis, multi-tenant SaaS, cloud, blockchain, or an investigation assistant unless a later phase includes them.
 - Do not claim unimplemented features are completed. Do not invent ML accuracy numbers.
+- Do not add commit trailers such as `Co-authored-by: Cursor` or generator signatures.

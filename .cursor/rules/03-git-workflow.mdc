@@ -22,3 +22,5 @@ After **every completed logical** Cursor Agent task that modifies project files 
 9. Report changed files, commit SHA, branch, and push result.
 
 Do not update git config. Do not skip hooks unless the user explicitly asks. Prefer one commit per logical unit, not per line.
+
+Never add `Co-authored-by: Cursor`, `Co-authored-by: cursoragent`, `Generated-by` or other assistant trailers. Use the configured `user.name` and `user.email` only. Do not rewrite existing history to change old attribution.

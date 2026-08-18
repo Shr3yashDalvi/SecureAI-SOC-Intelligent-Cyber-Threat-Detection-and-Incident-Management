@@ -1,41 +1,55 @@
 # SecureAI SOC: Intelligent Cyber Threat Detection and Incident Management
 
-**Current Development Status: Phase 0 — Scope Freeze**
+**Current Development Status: Phase 1 — Detailed Requirements and System Design**
 
-SecureAI SOC is a four-member final-year Information Technology project. It is a prototype security operations system that collects application security events from a demo company portal, analyses them with rules, machine learning, anomaly detection and user-behaviour analysis, calculates a risk score, and manages alerts and incidents.
+SecureAI SOC is a final-year Information Technology project. It is a prototype security operations system that collects application security events from a demo company portal, analyses them with rules, machine learning, anomaly detection and user-behaviour analysis, calculates a risk score, and manages alerts and incidents.
 
-This repository is **not** an implemented product yet. Phase 0 freezes scope, architecture and team contracts. FastAPI routes, React screens, PostgreSQL tables, JWT, trained models, WebSockets and Docker images are **planned**, not delivered.
+The software is **not implemented yet**. Phase 0 freezes the project scope, architecture, module boundaries and technical contracts. Phase 1 specifies detailed behaviour, APIs, data stores and tests. FastAPI routes, React screens, PostgreSQL tables, JWT, trained models, WebSockets and Docker images remain **planned**.
+
+```text
+Academic Project Team:
+Four members
+
+Implementation:
+Single-developer codebase
+```
 
 ---
 
 ## Problem
 
-Modern organisations generate large volumes of security-related application events such as login attempts, device changes, restricted-resource access and file downloads. Manually monitoring these events is inefficient and may delay detection of threats such as brute-force attacks, account takeover, unauthorised access and data exfiltration.
+Modern organisations generate large volumes of security-related application events such as login attempts, device changes, unusual login locations, access to restricted resources, file downloads and account changes. Manually monitoring these events is inefficient and may delay detection of:
+
+```text
+BRUTE_FORCE
+SUSPICIOUS_LOGIN
+UNAUTHORIZED_ACCESS
+MASS_DOWNLOAD
+POSSIBLE_DATA_EXFILTRATION
+POSSIBLE_ACCOUNT_TAKEOVER
+```
 
 ## Proposed solution
 
-SecureAI SOC will:
+```text
+Collect events → validate → store → security rules → machine learning
+→ anomaly detection → user behaviour analysis → risk score
+→ alert → incident → investigation → resolution → audit history
+```
 
-- collect Version 1 portal events in a consistent schema;
-- distinguish **events**, **threats**, **alerts** and **incidents**;
-- detect six frozen Version 1 threats (not every cyber attack);
-- combine Random Forest, Isolation Forest, a rule engine and behaviour analysis;
-- score risk with a **configurable prototype** formula;
-- support investigation, recommended response (with Admin approval or safe simulation) and audit history.
+Version 1 monitors authentication, access-control and file-activity events from the demo company portal. It does not claim to detect every cyber attack.
 
 ## Current project phase
 
-**Phase 0 — Project Scope Freeze and Repository Foundation**
+**Phase 1 — Detailed Requirements and System Design**
 
-See `PROJECT_STATUS.md` and `docs/phase-0/`.
+See `PROJECT_STATUS.md`, `docs/phase-0/` and `docs/phase-1/`.
 
 ## Version 1 scope
 
-Version 1 focuses on authentication, access-control and file-activity events from **our own demo company portal** (an event source, not an HR/payroll system).
-
 In scope: four roles (`EMPLOYEE`, `SECURITY_ANALYST`, `ADMIN`, `AUDITOR`), the frozen event and threat catalogues, prototype risk scoring, SOC alert/incident workflow, and later local Docker deployment.
 
-Out of Version 1: network IDS product features, Kafka, Redis, threat-intelligence feeds, automatic retraining, multi-tenant SaaS, paid cloud, blockchain audit, AI investigator, Spring Boot/Java. Details: `docs/phase-0/FUTURE_SCOPE.md`.
+Out of Version 1: network IDS product features, Kafka, Redis, threat-intelligence feeds, automatic retraining, multi-tenant SaaS, paid cloud, blockchain audit, investigation assistant, Spring Boot/Java. Details: `docs/phase-0/FUTURE_SCOPE.md`.
 
 ## High-level architecture
 
@@ -43,9 +57,9 @@ Out of Version 1: network IDS product features, Kafka, Redis, threat-intelligenc
 React  →  FastAPI  →  Rules / ML / Behaviour / Risk  →  PostgreSQL  →  Alerts  →  Incidents
 ```
 
-The React app talks only to FastAPI (REST + conceptual WebSockets). It never talks to PostgreSQL. FastAPI is the **only** application backend.
+The React app talks only to FastAPI (REST and later WebSocket notifications). It never talks to PostgreSQL. FastAPI is the **only** application backend.
 
-Diagram and layering: `docs/phase-0/ARCHITECTURE.md`.
+Diagrams: `docs/phase-0/ARCHITECTURE.md`, `docs/phase-1/data-flow.md`.
 
 ## Technology stack (frozen)
 
@@ -60,35 +74,37 @@ Diagram and layering: `docs/phase-0/ARCHITECTURE.md`.
 
 There is **no Spring Boot** and **no Java** backend.
 
-## Team responsibilities
+## Academic team
 
-| Member | Owns |
+| Member | Presentation area |
 | --- | --- |
-| **Shreyash** | ML, data preparation, Random Forest, Isolation Forest, SHAP, ML integration |
-| **Avdhoot** | FastAPI auth/security, JWT, RBAC, account protection, security rules, audit-security logic |
-| **Arya** | Core FastAPI, SQLAlchemy, PostgreSQL, Alembic, event pipeline, risk, alerts, incidents, reports, WebSockets |
-| **Ananya** | React + TypeScript, employee portal, SOC dashboard, charts, reports, API/WebSocket client |
+| **Shreyash** | Machine learning, data preparation, Random Forest, Isolation Forest, SHAP |
+| **Avdhoot** | Authentication, JWT, RBAC, account protection, security rules |
+| **Arya** | FastAPI, PostgreSQL, event pipeline, risk, alerts, incidents, reports |
+| **Ananya** | React portal, SOC dashboard, charts, reports, API client |
 
-Full matrix: `docs/phase-0/TEAM_ROLES.md`.
+All implementation lives in this single repository and is maintained as one codebase.
 
 ## Planned development phases
 
 | Phase | Focus |
 | --- | --- |
-| **0 (current)** | Scope freeze, docs, repo foundation, Cursor rules, Git workflow |
-| **1** | Requirements validation and detailed design |
-| Later | Implementation of backend, frontend, ML, detection, SOC, tests, local Docker |
+| **0** | Scope freeze and repository foundation |
+| **1 (current)** | Detailed requirements and system design |
+| **2** | Project foundation and database setup |
+| Later | Backend, frontend, detection, ML, tests, local Docker |
 
 ## Repository structure
 
 ```text
-├── .cursor/rules/     Cursor project rules
-├── backend/           FastAPI app (not implemented in Phase 0)
-├── frontend/          React app (not implemented in Phase 0)
-├── ml/                Datasets, notebooks, models (not implemented in Phase 0)
-├── docs/phase-0/      Frozen Phase 0 specification
-├── scripts/           Helper scripts (including optional auto Git push)
-├── tests/             Project tests (not implemented in Phase 0)
+├── .cursor/rules/
+├── backend/           FastAPI app (not implemented)
+├── frontend/          React app (not implemented)
+├── ml/                Models and notebooks (not implemented)
+├── docs/phase-0/      Scope freeze
+├── docs/phase-1/      Detailed design
+├── scripts/
+├── tests/
 ├── .gitignore
 ├── README.md
 └── PROJECT_STATUS.md
@@ -96,23 +112,38 @@ Full matrix: `docs/phase-0/TEAM_ROLES.md`.
 
 ## Optional local Git backup
 
-Automatic commit/push on **saved, stable file changes** (debounced, not per keystroke) can be started manually. See `docs/AUTO_GIT_PUSH.md`. Do not assume it is running.
+Automatic commit/push on saved, stable file changes (debounced, not per keystroke) can be started manually. See `docs/AUTO_GIT_PUSH.md`. Do not assume it is running.
 
-## Documentation index (Phase 0)
+## Documentation index
+
+### Phase 0
 
 - `docs/phase-0/PROJECT_SCOPE.md`
-- `docs/phase-0/PROBLEM_PURPOSE_OBJECTIVES.md`
-- `docs/phase-0/REQUIREMENTS.md`
-- `docs/phase-0/ACTORS_AND_RBAC.md`
 - `docs/phase-0/EVENT_CATALOG.md`
 - `docs/phase-0/THREAT_CATALOG.md`
 - `docs/phase-0/RISK_SCORING.md`
-- `docs/phase-0/INCIDENT_WORKFLOW.md`
 - `docs/phase-0/ARCHITECTURE.md`
-- `docs/phase-0/API_CONTRACT_OVERVIEW.md`
-- `docs/phase-0/DATABASE_ENTITIES.md`
-- `docs/phase-0/DATASET_STRATEGY.md`
-- `docs/phase-0/TEAM_ROLES.md`
-- `docs/phase-0/DEMO_SCENARIO.md`
 - `docs/phase-0/FUTURE_SCOPE.md`
-- `docs/phase-0/PHASE_0_ACCEPTANCE_CHECKLIST.md`
+
+### Phase 1
+
+- `docs/phase-1/requirements.md`
+- `docs/phase-1/authentication-design.md`
+- `docs/phase-1/access-control.md`
+- `docs/phase-1/event-model.md`
+- `docs/phase-1/detection-rules.md`
+- `docs/phase-1/ml-contract.md`
+- `docs/phase-1/risk-engine.md`
+- `docs/phase-1/alert-design.md`
+- `docs/phase-1/incident-design.md`
+- `docs/phase-1/database-design.md`
+- `docs/phase-1/api-design.md`
+- `docs/phase-1/frontend-design.md`
+- `docs/phase-1/data-flow.md`
+- `docs/phase-1/audit-design.md`
+- `docs/phase-1/configuration.md`
+- `docs/phase-1/error-handling.md`
+- `docs/phase-1/test-plan.md`
+- `docs/phase-1/traceability.md`
+- `docs/phase-1/development-order.md`
+- `docs/phase-1/phase-1-checklist.md`

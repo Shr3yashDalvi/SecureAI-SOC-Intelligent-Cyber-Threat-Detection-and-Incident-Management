@@ -1,6 +1,8 @@
 # Team Roles and Ownership
 
-**Phase:** 0 — ownership freeze for a four-member team.
+**Phase:** 0 — academic topic map for a four-member team.
+
+**Implementation:** the repository is a single-developer codebase. The matrix below is for reviews and presentations. It does not mean separate implementations or handoff documents.
 
 Every member must understand the overall architecture in `ARCHITECTURE.md`, even outside their primary track.
 
