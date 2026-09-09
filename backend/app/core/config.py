@@ -1,0 +1,47 @@
+from functools import lru_cache
+
+from pydantic import Field
+from pydantic_settings import BaseSettings, SettingsConfigDict
+
+
+class Settings(BaseSettings):
+    """Central application configuration loaded from environment variables."""
+
+    model_config = SettingsConfigDict(
+        env_file=".env",
+        env_file_encoding="utf-8",
+        extra="ignore",
+    )
+
+    app_name: str = Field(default="SecureAI SOC API", alias="APP_NAME")
+    app_env: str = Field(default="development", alias="APP_ENV")
+    debug: bool = Field(default=True, alias="DEBUG")
+
+    api_v1_prefix: str = Field(default="/api/v1", alias="API_V1_PREFIX")
+
+    database_host: str = Field(default="localhost", alias="DATABASE_HOST")
+    database_port: int = Field(default=5432, alias="DATABASE_PORT")
+    database_name: str = Field(default="secureai_soc", alias="DATABASE_NAME")
+    database_user: str = Field(default="secureai", alias="DATABASE_USER")
+    database_password: str = Field(default="change_me", alias="DATABASE_PASSWORD")
+    database_url: str | None = Field(default=None, alias="DATABASE_URL")
+
+    frontend_origin: str = Field(
+        default="http://localhost:5173",
+        alias="FRONTEND_ORIGIN",
+    )
+    log_level: str = Field(default="INFO", alias="LOG_LEVEL")
+
+    @property
+    def sqlalchemy_database_uri(self) -> str:
+        if self.database_url:
+            return self.database_url
+        return (
+            f"postgresql+psycopg://{self.database_user}:{self.database_password}"
+            f"@{self.database_host}:{self.database_port}/{self.database_name}"
+        )
+
+
+@lru_cache
+def get_settings() -> Settings:
+    return Settings()
