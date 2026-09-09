@@ -18,6 +18,7 @@ class CompanyFile(Base):
 
     id: Mapped[int] = mapped_column(Integer, primary_key=True, autoincrement=True)
     name: Mapped[str] = mapped_column(String(255), nullable=False)
+    description: Mapped[str | None] = mapped_column(String(512), nullable=True)
     storage_path: Mapped[str] = mapped_column(String(1024), nullable=False)
     classification: Mapped[str] = mapped_column(String(32), nullable=False, index=True)
     byte_size: Mapped[int] = mapped_column(BigInteger, nullable=False, default=0)

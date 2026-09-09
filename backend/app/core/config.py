@@ -41,6 +41,7 @@ class Settings(BaseSettings):
 
     account_lock_threshold: int = Field(default=5, alias="ACCOUNT_LOCK_THRESHOLD")
     account_lock_duration_minutes: int = Field(default=15, alias="ACCOUNT_LOCK_DURATION_MINUTES")
+    demo_storage_dir: str = Field(default="demo_storage", alias="DEMO_STORAGE_DIR")
 
     @property
     def sqlalchemy_database_uri(self) -> str:
