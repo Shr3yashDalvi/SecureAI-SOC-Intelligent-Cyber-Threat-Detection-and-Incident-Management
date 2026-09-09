@@ -1,16 +1,35 @@
-# Frontend
+# SecureAI SOC Frontend
 
-This directory is reserved for the **React + TypeScript** application.
+React + TypeScript + Vite application for SecureAI SOC.
 
-Phase 0 does not include frontend implementation.
+## Requirements
 
-Planned later contents:
+- Node.js 20+
 
-- employee / company demo portal (event source)
-- SOC dashboard
-- alerts, incidents, charts, reports
-- REST API and WebSocket client integration
+## Setup
 
-**Frontend technology (frozen):** React, TypeScript, Vite, Material UI, Recharts, Axios, React Router, React Hook Form, Zod.
+```powershell
+cd frontend
+npm install
+copy .env.example .env
+```
 
-The frontend must communicate only with FastAPI. It must never access PostgreSQL directly.
+## Run
+
+```powershell
+npm run dev
+```
+
+App: http://localhost:5173
+
+## Tests
+
+```powershell
+npm test
+```
+
+## Phase 2 boundary
+
+Foundation only: app shell, routing placeholder, Axios client, system status health check.
+
+Login, dashboard, incidents and SOC pages are not implemented yet.
