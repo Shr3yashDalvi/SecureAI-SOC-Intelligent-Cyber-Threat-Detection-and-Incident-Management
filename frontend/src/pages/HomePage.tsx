@@ -1,6 +1,5 @@
-import { Typography } from '@mui/material'
+import { Button, Stack, Typography } from '@mui/material'
 import { Link as RouterLink } from 'react-router-dom'
-import { Button, Stack } from '@mui/material'
 
 export function HomePage() {
   return (
@@ -9,11 +8,17 @@ export function HomePage() {
         SecureAI SOC
       </Typography>
       <Typography color="text.secondary">
-        Foundation build. Authentication, detection and the SOC dashboard arrive in later phases.
+        Demo company portal with authentication and file activity events. Detection, risk, alerts and
+        incidents arrive in later phases.
       </Typography>
-      <Button component={RouterLink} to="/system-status" variant="contained">
-        Open system status
-      </Button>
+      <Stack direction={{ xs: 'column', sm: 'row' }} spacing={1}>
+        <Button component={RouterLink} to="/login" variant="contained">
+          Employee portal login
+        </Button>
+        <Button component={RouterLink} to="/system-status" variant="outlined">
+          Open system status
+        </Button>
+      </Stack>
     </Stack>
   )
 }
