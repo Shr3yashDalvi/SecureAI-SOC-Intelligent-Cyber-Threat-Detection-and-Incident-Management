@@ -16,6 +16,7 @@ describe('HomePage', () => {
     )
 
     expect(screen.getByRole('heading', { name: 'SecureAI SOC' })).toBeInTheDocument()
+    expect(screen.getByRole('link', { name: /employee portal login/i })).toBeInTheDocument()
     expect(screen.getByRole('link', { name: /open system status/i })).toBeInTheDocument()
   })
 })
