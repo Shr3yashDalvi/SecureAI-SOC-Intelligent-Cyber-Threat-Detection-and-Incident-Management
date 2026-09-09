@@ -12,6 +12,7 @@ from app.database.models.detection import (
     RuleResult,
 )
 from app.database.models.events import SecurityEvent
+from app.database.models.features import EventFeatureSnapshot
 from app.database.models.portal import CompanyFile, FilePermission
 from app.database.models.sessions import UserDevice, UserSession
 from app.database.models.soc import Alert, AuditLog, Incident, IncidentAction, IncidentNote
@@ -25,6 +26,7 @@ __all__ = [
     "CompanyFile",
     "FilePermission",
     "SecurityEvent",
+    "EventFeatureSnapshot",
     "DetectionRule",
     "RuleResult",
     "MLPrediction",
