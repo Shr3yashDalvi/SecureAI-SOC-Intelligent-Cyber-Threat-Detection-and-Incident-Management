@@ -1,10 +1,10 @@
 # SecureAI SOC: Intelligent Cyber Threat Detection and Incident Management
 
-**Current Development Status: Phase 1 — Detailed Requirements and System Design**
+**Current Development Status: Phase 2 — Project Foundation and Database Setup**
 
 SecureAI SOC is a final-year Information Technology project. It is a prototype security operations system that collects application security events from a demo company portal, analyses them with rules, machine learning, anomaly detection and user-behaviour analysis, calculates a risk score, and manages alerts and incidents.
 
-The software is **not implemented yet**. Phase 0 freezes the project scope, architecture, module boundaries and technical contracts. Phase 1 specifies detailed behaviour, APIs, data stores and tests. FastAPI routes, React screens, PostgreSQL tables, JWT, trained models, WebSockets and Docker images remain **planned**.
+Phase 0 froze scope and contracts. Phase 1 documented detailed design. Phase 2 builds the technical foundation (FastAPI, React, PostgreSQL schema, Alembic, health checks, local Compose). Authentication, detection, ML, risk, alerts and incidents are **not** implemented yet.
 
 ```text
 Academic Project Team:
@@ -41,9 +41,45 @@ Version 1 monitors authentication, access-control and file-activity events from 
 
 ## Current project phase
 
-**Phase 1 — Detailed Requirements and System Design**
+**Phase 2 — Project Foundation and Database Setup**
 
-See `PROJECT_STATUS.md`, `docs/phase-0/` and `docs/phase-1/`.
+See `PROJECT_STATUS.md`, `docs/phase-0/`, `docs/phase-1/` and `docs/phase-2/`.
+
+## Local startup (Phase 2)
+
+### Backend
+
+```powershell
+cd backend
+python -m venv .venv
+.\.venv\Scripts\Activate.ps1
+pip install -r requirements.txt
+copy .env.example .env
+# Create PostgreSQL database/role first (see docs/phase-2/setup.md)
+alembic upgrade head
+uvicorn app.main:app --reload --port 8000
+```
+
+- API docs: http://localhost:8000/docs
+- Health: http://localhost:8000/api/v1/health
+
+### Frontend
+
+```powershell
+cd frontend
+npm install
+copy .env.example .env
+npm run dev
+```
+
+- App: http://localhost:5173
+- System status: http://localhost:5173/system-status
+
+### Docker Compose (optional)
+
+```powershell
+docker compose up --build
+```
 
 ## Version 1 scope
 
@@ -58,8 +94,6 @@ React  →  FastAPI  →  Rules / ML / Behaviour / Risk  →  PostgreSQL  →  A
 ```
 
 The React app talks only to FastAPI (REST and later WebSocket notifications). It never talks to PostgreSQL. FastAPI is the **only** application backend.
-
-Diagrams: `docs/phase-0/ARCHITECTURE.md`, `docs/phase-1/data-flow.md`.
 
 ## Technology stack (frozen)
 
@@ -90,60 +124,34 @@ All implementation lives in this single repository and is maintained as one code
 | Phase | Focus |
 | --- | --- |
 | **0** | Scope freeze and repository foundation |
-| **1 (current)** | Detailed requirements and system design |
-| **2** | Project foundation and database setup |
-| Later | Backend, frontend, detection, ML, tests, local Docker |
+| **1** | Detailed requirements and system design |
+| **2 (current)** | Project foundation and database setup |
+| **3** | Authentication, JWT and RBAC |
+| Later | Events, detection, ML, SOC UI, tests, Docker hardening |
 
 ## Repository structure
 
 ```text
 ├── .cursor/rules/
-├── backend/           FastAPI app (not implemented)
-├── frontend/          React app (not implemented)
-├── ml/                Models and notebooks (not implemented)
+├── backend/           FastAPI foundation (Phase 2)
+├── frontend/          React foundation (Phase 2)
+├── ml/                Models and notebooks (later)
 ├── docs/phase-0/      Scope freeze
 ├── docs/phase-1/      Detailed design
+├── docs/phase-2/      Foundation setup notes
 ├── scripts/
 ├── tests/
+├── compose.yaml
 ├── .gitignore
 ├── README.md
 └── PROJECT_STATUS.md
 ```
 
-## Optional local Git backup
-
-Automatic commit/push on saved, stable file changes (debounced, not per keystroke) can be started manually. See `docs/AUTO_GIT_PUSH.md`. Do not assume it is running.
-
 ## Documentation index
 
-### Phase 0
-
-- `docs/phase-0/PROJECT_SCOPE.md`
-- `docs/phase-0/EVENT_CATALOG.md`
-- `docs/phase-0/THREAT_CATALOG.md`
-- `docs/phase-0/RISK_SCORING.md`
-- `docs/phase-0/ARCHITECTURE.md`
-- `docs/phase-0/FUTURE_SCOPE.md`
-
-### Phase 1
-
-- `docs/phase-1/requirements.md`
-- `docs/phase-1/authentication-design.md`
-- `docs/phase-1/access-control.md`
-- `docs/phase-1/event-model.md`
-- `docs/phase-1/detection-rules.md`
-- `docs/phase-1/ml-contract.md`
-- `docs/phase-1/risk-engine.md`
-- `docs/phase-1/alert-design.md`
-- `docs/phase-1/incident-design.md`
-- `docs/phase-1/database-design.md`
-- `docs/phase-1/api-design.md`
-- `docs/phase-1/frontend-design.md`
-- `docs/phase-1/data-flow.md`
-- `docs/phase-1/audit-design.md`
-- `docs/phase-1/configuration.md`
-- `docs/phase-1/error-handling.md`
-- `docs/phase-1/test-plan.md`
-- `docs/phase-1/traceability.md`
-- `docs/phase-1/development-order.md`
-- `docs/phase-1/phase-1-checklist.md`
+- `docs/phase-2/setup.md`
+- `docs/phase-2/backend-foundation.md`
+- `docs/phase-2/frontend-foundation.md`
+- `docs/phase-2/database-setup.md`
+- `docs/phase-2/development-environment.md`
+- `docs/phase-2/phase-2-checklist.md`

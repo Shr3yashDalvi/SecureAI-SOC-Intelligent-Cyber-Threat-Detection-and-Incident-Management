@@ -1,28 +1,46 @@
 # Project Status
 
-Current Phase: Phase 1  
+Current Phase: Phase 2  
 Status: Complete
 
 ## Completed
 
-- Phase 0 scope freeze
-- Phase 1 detailed requirements
-- Authentication, RBAC, event, detection, ML, risk, alert, incident and audit contracts
-- Database, API and frontend design
-- Test plan, traceability and single-developer development order
+- FastAPI foundation
+- React foundation
+- PostgreSQL development database configuration
+- SQLAlchemy setup
+- Alembic migrations (initial schema file)
+- initial database schema definition
+- health checks
+- frontend/backend connectivity page
+- Docker development environment files
+- foundation tests
 
 ## Not Yet Implemented
 
-- FastAPI backend
+- Authentication
 - JWT
-- PostgreSQL schema / Alembic
-- React frontend
-- ML models
-- Alerts / incidents runtime
-- Docker
+- RBAC
+- Security detection
+- ML
+- Risk engine
+- Alerts
+- Incidents
+- Full SOC dashboard
+
+## Local note
+
+Apply the database migration after creating the PostgreSQL role/database:
+
+```powershell
+$env:PGPASSWORD = "<postgres-superuser-password>"
+powershell -ExecutionPolicy Bypass -File scripts/create-postgres-db.ps1
+cd backend
+.\.venv\Scripts\alembic.exe upgrade head
+```
 
 ## Next Phase
 
-Phase 2 — Project Foundation and Database Setup
+Phase 3 — Authentication, JWT and RBAC
 
 Update this file at the end of each future phase.
