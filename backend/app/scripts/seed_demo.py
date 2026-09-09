@@ -17,10 +17,56 @@ from sqlalchemy.orm import Session
 
 from app.core.config import get_settings
 from app.core.security import hash_password
-from app.database.models import BehaviourProfile, Role, User, UserDevice, UserRole
+from app.database.models import BehaviourProfile, CompanyFile, Role, User, UserDevice, UserRole
 from app.database.seed import seed_roles
 from app.database.session import SessionLocal
+from app.files.service import demo_storage_root
 from app.services.auth import load_user_by_email
+
+
+DEMO_FILES = [
+    ("company-handbook.pdf", "Company handbook for all staff", "PUBLIC"),
+    ("employee-policy.pdf", "Employee workplace policy", "INTERNAL"),
+    ("financial-report-q3.pdf", "Quarterly financial report", "CONFIDENTIAL"),
+    ("security-incident-report.pdf", "Internal security incident notes", "CONFIDENTIAL"),
+    ("admin-user-export.csv", "Administrative user export", "RESTRICTED"),
+    ("executive-payroll.xlsx", "Executive payroll workbook", "RESTRICTED"),
+]
+
+
+def seed_demo_files(db: Session, uploaded_by: int | None) -> int:
+    """Create harmless demo file metadata and placeholder bytes. No confidential real data."""
+    root = demo_storage_root()
+    created = 0
+    for name, description, classification in DEMO_FILES:
+        existing = db.query(CompanyFile).filter(CompanyFile.name == name).one_or_none()
+        path = root / name
+        payload = (
+            f"SecureAI SOC demo placeholder\n"
+            f"filename={name}\n"
+            f"sensitivity={classification}\n"
+            f"Not real company data.\n"
+        ).encode("utf-8")
+        path.write_bytes(payload)
+        if existing is None:
+            db.add(
+                CompanyFile(
+                    name=name,
+                    description=description,
+                    storage_path=name,
+                    classification=classification,
+                    byte_size=len(payload),
+                    created_by=uploaded_by,
+                )
+            )
+            created += 1
+        else:
+            existing.description = description
+            existing.classification = classification
+            existing.storage_path = name
+            existing.byte_size = len(payload)
+    db.commit()
+    return created
 
 
 def _resolve_password(env_name: str, prompt_label: str, generate_if_missing: bool) -> str:
@@ -142,9 +188,12 @@ def main() -> None:
         )
         emp = seed_emp104(db, emp_password)
         admin = seed_demo_admin(db, admin_password)
+        files_created = seed_demo_files(db, uploaded_by=admin.id)
         print(f"[demo-seed] EMP-104 ready (id={emp.id}, email={emp.email})")
         print(f"[demo-seed] ADMIN ready (id={admin.id}, email={admin.email})")
+        print(f"[demo-seed] Demo files upserted (new rows={files_created})")
         print("[demo-seed] Passwords are not written to the database in plaintext.")
+        print("[demo-seed] EMP-104 has PUBLIC/INTERNAL access only (no auto CONFIDENTIAL/RESTRICTED).")
     finally:
         db.close()
 
