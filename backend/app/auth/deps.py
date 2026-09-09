@@ -1,0 +1,133 @@
+"""Reusable FastAPI authentication and RBAC dependencies."""
+
+from __future__ import annotations
+
+from dataclasses import dataclass
+from datetime import UTC, datetime
+
+import jwt
+from fastapi import Depends, Request
+from fastapi.security import HTTPAuthorizationCredentials, HTTPBearer
+from sqlalchemy.orm import Session
+
+from app.core.config import get_settings
+from app.core.exceptions import forbidden, unauthorized
+from app.core.security import decode_access_token
+from app.core.timeutils import as_utc
+from app.database.event_types import ADMIN_ACCESS_ATTEMPT
+from app.database.models import User, UserSession
+from app.database.session import get_db
+from app.services.auth import get_user_role_code, load_user_by_id
+from app.services.events import record_security_event
+
+bearer_scheme = HTTPBearer(auto_error=False)
+
+
+@dataclass
+class AuthContext:
+    user: User
+    role: str
+    session_id: int
+
+
+def client_ip(request: Request) -> str:
+    if request.client and request.client.host:
+        return request.client.host
+    return "0.0.0.0"
+
+
+def require_authenticated_user(
+    request: Request,
+    credentials: HTTPAuthorizationCredentials | None = Depends(bearer_scheme),
+    db: Session = Depends(get_db),
+) -> AuthContext:
+    if credentials is None or credentials.scheme.lower() != "bearer":
+        unauthorized("UNAUTHENTICATED", "Authentication required.")
+
+    assert credentials is not None
+    settings = get_settings()
+    try:
+        payload = decode_access_token(credentials.credentials, settings=settings)
+    except jwt.ExpiredSignatureError:
+        unauthorized("TOKEN_EXPIRED", "Access token has expired.")
+    except jwt.InvalidTokenError:
+        unauthorized("INVALID_TOKEN", "Access token is invalid.")
+
+    try:
+        user_id = int(payload["sub"])
+        session_id = int(payload["sid"])
+    except (KeyError, TypeError, ValueError):
+        unauthorized("INVALID_TOKEN", "Access token is invalid.")
+
+    user = load_user_by_id(db, user_id)
+    if user is None or not user.is_active:
+        unauthorized("UNAUTHENTICATED", "Authentication required.")
+
+    assert user is not None
+    session = (
+        db.query(UserSession)
+        .filter(UserSession.id == session_id, UserSession.user_id == user.id)
+        .one_or_none()
+    )
+    now = datetime.now(UTC)
+    if (
+        session is None
+        or session.revoked_at is not None
+        or as_utc(session.expires_at) <= now
+    ):
+        unauthorized("SESSION_REVOKED", "Session is no longer valid.")
+
+    role = get_user_role_code(user)
+    if role is None:
+        unauthorized("UNAUTHENTICATED", "Authentication required.")
+
+    # Prefer database role over JWT claim for authorization.
+    return AuthContext(user=user, role=role, session_id=session_id)
+
+
+def require_any_role(*allowed_roles: str):
+    allowed = set(allowed_roles)
+
+    def dependency(auth: AuthContext = Depends(require_authenticated_user)) -> AuthContext:
+        if auth.role not in allowed:
+            forbidden("FORBIDDEN", "You do not have permission to perform this action.")
+        return auth
+
+    return dependency
+
+
+def require_admin(auth: AuthContext = Depends(require_authenticated_user)) -> AuthContext:
+    if auth.role != "ADMIN":
+        forbidden("FORBIDDEN", "Admin role required.")
+    return auth
+
+
+def require_security_analyst(
+    auth: AuthContext = Depends(require_authenticated_user),
+) -> AuthContext:
+    if auth.role not in {"SECURITY_ANALYST", "ADMIN"}:
+        forbidden("FORBIDDEN", "Security analyst role required.")
+    return auth
+
+
+def require_admin_or_record_attempt(
+    request: Request,
+    auth: AuthContext = Depends(require_authenticated_user),
+    db: Session = Depends(get_db),
+) -> AuthContext:
+    """Admin-only dependency that records ADMIN_ACCESS_ATTEMPT on denial."""
+    if auth.role == "ADMIN":
+        return auth
+
+    now = datetime.now(UTC)
+    record_security_event(
+        db,
+        event_type=ADMIN_ACCESS_ATTEMPT,
+        occurred_at=now,
+        source_ip=client_ip(request),
+        user_id=auth.user.id,
+        resource=str(request.url.path),
+        metadata={"role": auth.role},
+    )
+    db.commit()
+    forbidden("FORBIDDEN", "Admin role required.")

@@ -33,6 +33,15 @@ class Settings(BaseSettings):
     demo_mode: bool = Field(default=False, alias="DEMO_MODE")
     log_level: str = Field(default="INFO", alias="LOG_LEVEL")
 
+    jwt_secret: str = Field(default="", alias="JWT_SECRET")
+    jwt_issuer: str = Field(default="secureai-soc", alias="JWT_ISSUER")
+    jwt_algorithm: str = Field(default="HS256", alias="JWT_ALGORITHM")
+    access_token_expire_minutes: int = Field(default=30, alias="ACCESS_TOKEN_EXPIRE_MINUTES")
+    refresh_token_expire_days: int = Field(default=7, alias="REFRESH_TOKEN_EXPIRE_DAYS")
+
+    account_lock_threshold: int = Field(default=5, alias="ACCOUNT_LOCK_THRESHOLD")
+    account_lock_duration_minutes: int = Field(default=15, alias="ACCOUNT_LOCK_DURATION_MINUTES")
+
     @property
     def sqlalchemy_database_uri(self) -> str:
         if self.database_url:
@@ -41,6 +50,14 @@ class Settings(BaseSettings):
             f"postgresql+psycopg://{self.database_user}:{self.database_password}"
             f"@{self.database_host}:{self.database_port}/{self.database_name}"
         )
+
+    def require_jwt_secret(self) -> str:
+        secret = self.jwt_secret.strip()
+        if len(secret) < 32:
+            raise RuntimeError(
+                "JWT_SECRET must be set to a strong value of at least 32 characters."
+            )
+        return secret
 
 
 @lru_cache

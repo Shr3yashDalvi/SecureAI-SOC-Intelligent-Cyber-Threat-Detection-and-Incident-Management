@@ -23,12 +23,16 @@ def register_exception_handlers(app: FastAPI) -> None:
         _request: Request,
         exc: StarletteHTTPException,
     ) -> JSONResponse:
-        code = "HTTP_ERROR"
-        if exc.status_code == 404:
-            code = "NOT_FOUND"
-        elif exc.status_code == 503:
-            code = "DATABASE_UNAVAILABLE"
-        message = exc.detail if isinstance(exc.detail, str) else "Request failed."
+        if isinstance(exc.detail, dict):
+            code = str(exc.detail.get("code", "HTTP_ERROR"))
+            message = str(exc.detail.get("message", "Request failed."))
+        else:
+            code = "HTTP_ERROR"
+            if exc.status_code == 404:
+                code = "NOT_FOUND"
+            elif exc.status_code == 503:
+                code = "DATABASE_UNAVAILABLE"
+            message = exc.detail if isinstance(exc.detail, str) else "Request failed."
         return JSONResponse(
             status_code=exc.status_code,
             content=error_body(code, message),
