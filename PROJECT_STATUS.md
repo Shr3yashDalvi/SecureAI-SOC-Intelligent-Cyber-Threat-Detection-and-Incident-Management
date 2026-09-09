@@ -1,53 +1,51 @@
 # Project Status
 
-Current Phase: Phase 4 — Demo Company Portal and File Access  
-Status: CODE COMPLETE / TEST VALIDATED
+Current Phase: Phase 7 — Behaviour Scoring + PRE-ML Risk Engine  
+Status: COMPLETE / TEST VALIDATED (Phases 5–7)
 
-## Phase 4 summary
+## Phase 5–7 summary
 
-Phase 4 application logic is implemented and test validated. Live PostgreSQL migration/persistence verification remains pending because the local `secureai` PostgreSQL credentials are not authenticating.
+Event correlation, feature engineering, deterministic rules, behaviour scoring, and
+PRE-ML risk (with floors) are implemented and covered by automated tests.
 
 ```text
 Database integration: PENDING VERIFICATION
 Live PostgreSQL: PENDING
-Alembic 0003 Live Apply: PENDING VERIFICATION
+Alembic 0004 Live Apply: PENDING VERIFICATION
 ```
 
-### Implemented
+Reason: local `secureai` PostgreSQL password authentication still fails.
+Detection pipeline tests validate against the project's SQLite test configuration,
+not a live PostgreSQL apply of migration 0004.
 
-- employee portal
-- company file listing
-- allowed file viewing
-- allowed file download
-- file sensitivity handling
-- restricted-access enforcement
-- admin-access enforcement
-- FILE_VIEW event
-- FILE_DOWNLOAD event
-- SENSITIVE_FILE_ACCESS event
-- RESTRICTED_RESOURCE_ACCESS event
-- ADMIN_ACCESS_ATTEMPT event
-- EMP-104 demo compatibility
+### Implemented (Phases 5–7)
 
-### Still not implemented
+- security event correlation windows (`occurred_at`)
+- research-aligned feature snapshots (`event_feature_snapshots`)
+- deterministic rule engine (six frozen threats)
+- behaviour deviation scoring
+- PRE-ML risk formula (rules + behaviour only)
+- risk floors and SAFE…CRITICAL bands
+- idempotent pipeline processing
+- optional security read/process API (ADMIN / SECURITY_ANALYST)
 
-- mass-download detection
-- event correlation engine
-- Random Forest integration
-- Isolation Forest integration
+### Explicitly not implemented yet
+
+- Random Forest
+- Isolation Forest
 - SHAP
-- final behaviour engine
-- risk calculation
-- alerts
-- incidents
+- full research risk formula (35% ML / 25% anomaly / 25% rules / 15% behaviour)
+- Alerts
+- Incidents
 - complete SOC dashboard
 
-## Phase 2 / 3
+## Phase 2–4
 
-Phase 2 foundation and Phase 3 authentication remain in place. Live PostgreSQL verification is still pending on this machine.
+Foundation, authentication, and demo portal remain in place. Live PostgreSQL
+verification is still pending on this machine (`secureai` auth failure).
 
 ## Next Phase
 
-Phase 5 — Security Event Processing and Correlation
+Phase 8 — Alerts and Incidents (after PRE-ML risk)
 
 Update this file at the end of each future phase.
