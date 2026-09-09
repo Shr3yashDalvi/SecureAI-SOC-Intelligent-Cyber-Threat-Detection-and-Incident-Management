@@ -127,7 +127,11 @@ def require_admin_or_record_attempt(
         source_ip=client_ip(request),
         user_id=auth.user.id,
         resource=str(request.url.path),
-        metadata={"role": auth.role},
+        metadata={
+            "requested_resource": str(request.url.path),
+            "actual_role": auth.role,
+            "required_role": "ADMIN",
+        },
     )
     db.commit()
     forbidden("FORBIDDEN", "Admin role required.")
