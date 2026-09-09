@@ -1,6 +1,6 @@
 # Official Account Takeover Demonstration Scenario
 
-**Status:** Documented for research alignment. **Not implemented** as live attack logic in Phase 2.
+**Status:** Raw activity sources partially implemented (Phases 3–4). Full attack correlation / detection still pending.
 
 ---
 
@@ -15,16 +15,39 @@ Trusted device: OFFICE-LAPTOP-104
 Average downloads: 8 per day
 ```
 
-Database support (Phase 2):
+---
 
-- `users.employee_code = EMP-104`
-- `user_devices.device_id` / `label` for `OFFICE-LAPTOP-104`, `is_known = true`
-- `behaviour_profiles.usual_login_start/end`, `usual_city = Pune`, `average_daily_downloads = 8`
-- `company_files.classification = CONFIDENTIAL` for demo confidential files
+## Implemented raw sources
+
+### Phase 3 (authentication)
+
+- [x] `LOGIN_FAILED` / `LOGIN_SUCCESS`
+- [x] `UNKNOWN_DEVICE_LOGIN` / `OFF_HOURS_LOGIN` / `NEW_LOCATION_LOGIN`
+- [x] RBAC + `ADMIN_ACCESS_ATTEMPT` on admin probe denial
+
+### Phase 4 (portal / files)
+
+- [x] Employee portal
+- [x] File browsing
+- [x] File download
+- [x] Restricted access attempt → `RESTRICTED_RESOURCE_ACCESS`
+- [x] Admin access attempt → `ADMIN_ACCESS_ATTEMPT`
+- [x] `FILE_VIEW` / `FILE_DOWNLOAD` / `SENSITIVE_FILE_ACCESS`
 
 ---
 
-## Attack sequence (future)
+## Still pending
+
+- [ ] Brute-force correlation / SOC rules
+- [ ] Mass-download detection (`MASS_FILE_DOWNLOAD`)
+- [ ] Controlled 03:00 demo event injector
+- [ ] Random Forest / Isolation Forest / SHAP
+- [ ] Risk scoring
+- [ ] Alerts / incidents
+
+---
+
+## Attack sequence (future end-to-end demo)
 
 ```text
 18 failed logins
@@ -33,35 +56,8 @@ Database support (Phase 2):
 → new location
 → admin access attempt
 → 650 confidential downloads
+→ detection → risk → alert → incident
 ```
 
 `security_events.occurred_at` must be able to store `03:00` even if the presentation runs in daytime.
-
-When `DEMO_MODE=true` later, controlled internal demo tooling may create simulated historical `occurred_at` values. Clients must not arbitrarily spoof timestamps in normal mode.
-
----
-
-## Expected future pipeline
-
-```text
-Event
-→ Rules
-→ Random Forest
-→ Isolation Forest
-→ Behaviour
-→ Risk
-→ Alert
-→ Incident
-```
-
-Risk bands (reserved, not calculated in Phase 2):
-
-```text
-0–25 SAFE
-26–50 LOW
-51–75 MEDIUM
-76–90 HIGH
-91–100 CRITICAL
-```
-
-Do not hard-code a CRITICAL UI banner without real pipeline scores.
+Clients must not arbitrarily spoof timestamps in normal mode.

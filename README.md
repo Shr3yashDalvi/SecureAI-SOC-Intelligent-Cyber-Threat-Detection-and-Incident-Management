@@ -1,10 +1,10 @@
 # SecureAI SOC: Intelligent Cyber Threat Detection and Incident Management
 
-**Current Development Status: Phase 3 — Authentication, JWT and RBAC**
+**Current Development Status: Phase 4 — Demo Company Portal and File Access**
 
 SecureAI SOC is a final-year Information Technology project. It is a prototype security operations system that collects application security events from a demo company portal, analyses them with rules, machine learning, anomaly detection and user-behaviour analysis, calculates a risk score, and manages alerts and incidents.
 
-Phase 0 froze scope and contracts. Phase 1 documented detailed design. Phase 2 built the technical foundation. Phase 3 implements authentication, JWT sessions, RBAC and authentication security events. Detection, ML, risk, alerts and incidents are **not** implemented yet.
+Phase 0–3 are complete (foundation + authentication). Phase 4 adds the employee portal, file access control and file/admin security events. Detection, ML, risk, alerts and incidents are **not** implemented yet.
 
 ```text
 Academic Project Team:
@@ -41,13 +41,17 @@ Version 1 monitors authentication, access-control and file-activity events from 
 
 ## Current project phase
 
-**Phase 3 — Authentication, JWT and RBAC**
+**Phase 4 — Demo Company Portal and File Access**
 
-Implemented: authentication, JWT, sessions, RBAC, auth security events.
+Status: **CODE COMPLETE / TEST VALIDATED**
 
-Not yet implemented: ML, detection engine, final risk engine, alerts, incidents.
+Implemented: authentication, JWT, RBAC, auth security events, employee portal, file browsing, file access control, file security events, EMP-104 demo compatibility.
 
-See `PROJECT_STATUS.md`, `docs/phase-0/`, `docs/phase-1/`, `docs/phase-2/` and `docs/phase-3/`.
+Not yet implemented: mass-download detection, event correlation, Random Forest, Isolation Forest, SHAP, behaviour/risk engines, alerts, incidents, full SOC dashboard.
+
+Infrastructure: Live PostgreSQL / Alembic 0003 remain **PENDING VERIFICATION** (local `secureai` credentials are not authenticating).
+
+See `PROJECT_STATUS.md` and `docs/phase-0/` … `docs/phase-4/`.
 
 ## Local startup
 

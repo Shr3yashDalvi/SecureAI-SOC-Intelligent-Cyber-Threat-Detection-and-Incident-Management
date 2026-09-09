@@ -1,61 +1,53 @@
 # Project Status
 
-Current Phase: Phase 3 — Authentication, JWT and RBAC  
+Current Phase: Phase 4 — Demo Company Portal and File Access  
 Status: CODE COMPLETE / TEST VALIDATED
 
-## Phase 2
+## Phase 4 summary
 
-IMPLEMENTED, but live PostgreSQL migration verification is still pending.
-
-Initial schema and Alembic migration are implemented and covered by foundation tests. Application against the live PostgreSQL development instance remains pending because the local `secureai` PostgreSQL credentials are not currently authenticating.
+Phase 4 application logic is implemented and test validated. Live PostgreSQL migration/persistence verification remains pending because the local `secureai` PostgreSQL credentials are not authenticating.
 
 ```text
-Live PostgreSQL: PENDING — local secureai credentials currently fail authentication
-Alembic on live PostgreSQL: PENDING VERIFICATION
+Database integration: PENDING VERIFICATION
+Live PostgreSQL: PENDING
+Alembic 0003 Live Apply: PENDING VERIFICATION
 ```
 
-Do not treat Phase 2 database migration as fully verified until `alembic upgrade head` succeeds against the real development database.
+### Implemented
 
-## Phase 3
+- employee portal
+- company file listing
+- allowed file viewing
+- allowed file download
+- file sensitivity handling
+- restricted-access enforcement
+- admin-access enforcement
+- FILE_VIEW event
+- FILE_DOWNLOAD event
+- SENSITIVE_FILE_ACCESS event
+- RESTRICTED_RESOURCE_ACCESS event
+- ADMIN_ACCESS_ATTEMPT event
+- EMP-104 demo compatibility
 
-IMPLEMENTED and test-validated at application/test level.
+### Still not implemented
 
-```text
-Authentication: PASS
-JWT: PASS
-Refresh: PASS
-RBAC: PASS
-Security Events: PASS
-EMP-104 Demo Baseline: READY
-Automated Tests: 23 PASSED
-Live PostgreSQL: PENDING — local secureai credentials currently fail authentication
-Alembic on live PostgreSQL: PENDING VERIFICATION
-```
+- mass-download detection
+- event correlation engine
+- Random Forest integration
+- Isolation Forest integration
+- SHAP
+- final behaviour engine
+- risk calculation
+- alerts
+- incidents
+- complete SOC dashboard
 
-### Completed in Phase 3
+## Phase 2 / 3
 
-- Argon2 password hashing
-- Login / logout / logout-all / refresh / change-password / me
-- JWT access tokens + hashed refresh sessions
-- Account lock after consecutive failed passwords
-- RBAC dependencies and admin user management APIs
-- Auth security events (LOGIN_*, device/location/off-hours context, ACCOUNT_LOCKED, …)
-- DEMO_MODE seed script for EMP-104 / demo ADMIN (no committed passwords)
-- Demo timestamp interface documented (injection deferred)
-
-## Not Yet Implemented
-
-- Security detection rules engine
-- Random Forest / Isolation Forest / SHAP
-- Final risk calculation
-- Alerts logic
-- Incidents logic
-- Mass-download detection
-- Full SOC dashboard
-- DEMO_MODE event injector (interface only)
+Phase 2 foundation and Phase 3 authentication remain in place. Live PostgreSQL verification is still pending on this machine.
 
 ## Next Phase
 
-Phase 4 — Demo Company Portal and File Access
+Phase 5 — Security Event Processing and Correlation
 
 Update this file at the end of each future phase.
