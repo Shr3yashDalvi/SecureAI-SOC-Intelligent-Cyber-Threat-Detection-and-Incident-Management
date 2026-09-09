@@ -43,6 +43,27 @@ class Settings(BaseSettings):
     account_lock_duration_minutes: int = Field(default=15, alias="ACCOUNT_LOCK_DURATION_MINUTES")
     demo_storage_dir: str = Field(default="demo_storage", alias="DEMO_STORAGE_DIR")
 
+    # Phase 6 / 7 detection and PRE-ML risk
+    brute_force_threshold_5_min: int = Field(default=10, alias="BRUTE_FORCE_THRESHOLD_5_MIN")
+    mass_download_threshold_10_min: int = Field(default=100, alias="MASS_DOWNLOAD_THRESHOLD_10_MIN")
+    sensitive_download_threshold_10_min: int = Field(default=50, alias="SENSITIVE_DOWNLOAD_THRESHOLD_10_MIN")
+    rule_contrib_brute_force: int = Field(default=40, alias="RULE_CONTRIB_BRUTE_FORCE")
+    rule_contrib_unknown_device: int = Field(default=15, alias="RULE_CONTRIB_UNKNOWN_DEVICE")
+    rule_contrib_off_hours: int = Field(default=10, alias="RULE_CONTRIB_OFF_HOURS")
+    rule_contrib_new_location: int = Field(default=15, alias="RULE_CONTRIB_NEW_LOCATION")
+    rule_contrib_unauthorized: int = Field(default=30, alias="RULE_CONTRIB_UNAUTHORIZED_ACCESS")
+    rule_contrib_mass_download: int = Field(default=30, alias="RULE_CONTRIB_MASS_DOWNLOAD")
+    rule_contrib_exfiltration: int = Field(default=25, alias="RULE_CONTRIB_EXFILTRATION")
+    rule_contrib_account_takeover: int = Field(default=50, alias="RULE_CONTRIB_ACCOUNT_TAKEOVER")
+    risk_weight_rules: float = Field(default=0.25, alias="RISK_WEIGHT_RULES")
+    risk_weight_behaviour: float = Field(default=0.15, alias="RISK_WEIGHT_BEHAVIOUR")
+    risk_floor_suspicious_login: int = Field(default=55, alias="RISK_FLOOR_SUSPICIOUS_LOGIN")
+    risk_floor_unauthorized_access: int = Field(default=60, alias="RISK_FLOOR_UNAUTHORIZED_ACCESS")
+    risk_floor_brute_force: int = Field(default=65, alias="RISK_FLOOR_BRUTE_FORCE")
+    risk_floor_mass_download: int = Field(default=70, alias="RISK_FLOOR_MASS_DOWNLOAD")
+    risk_floor_exfiltration: int = Field(default=80, alias="RISK_FLOOR_POSSIBLE_DATA_EXFILTRATION")
+    risk_floor_account_takeover: int = Field(default=91, alias="RISK_FLOOR_POSSIBLE_ACCOUNT_TAKEOVER")
+
     @property
     def sqlalchemy_database_uri(self) -> str:
         if self.database_url:
