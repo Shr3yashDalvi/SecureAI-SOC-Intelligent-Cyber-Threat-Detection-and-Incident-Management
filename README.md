@@ -1,10 +1,10 @@
 # SecureAI SOC: Intelligent Cyber Threat Detection and Incident Management
 
-**Current Development Status: Phase 2 — Project Foundation and Database Setup**
+**Current Development Status: Phase 3 — Authentication, JWT and RBAC**
 
 SecureAI SOC is a final-year Information Technology project. It is a prototype security operations system that collects application security events from a demo company portal, analyses them with rules, machine learning, anomaly detection and user-behaviour analysis, calculates a risk score, and manages alerts and incidents.
 
-Phase 0 froze scope and contracts. Phase 1 documented detailed design. Phase 2 builds the technical foundation (FastAPI, React, PostgreSQL schema, Alembic, health checks, local Compose). Authentication, detection, ML, risk, alerts and incidents are **not** implemented yet.
+Phase 0 froze scope and contracts. Phase 1 documented detailed design. Phase 2 built the technical foundation. Phase 3 implements authentication, JWT sessions, RBAC and authentication security events. Detection, ML, risk, alerts and incidents are **not** implemented yet.
 
 ```text
 Academic Project Team:
@@ -41,11 +41,15 @@ Version 1 monitors authentication, access-control and file-activity events from 
 
 ## Current project phase
 
-**Phase 2 — Project Foundation and Database Setup**
+**Phase 3 — Authentication, JWT and RBAC**
 
-See `PROJECT_STATUS.md`, `docs/phase-0/`, `docs/phase-1/` and `docs/phase-2/`.
+Implemented: authentication, JWT, sessions, RBAC, auth security events.
 
-## Local startup (Phase 2)
+Not yet implemented: ML, detection engine, final risk engine, alerts, incidents.
+
+See `PROJECT_STATUS.md`, `docs/phase-0/`, `docs/phase-1/`, `docs/phase-2/` and `docs/phase-3/`.
+
+## Local startup
 
 ### Backend
 
@@ -55,9 +59,20 @@ python -m venv .venv
 .\.venv\Scripts\Activate.ps1
 pip install -r requirements.txt
 copy .env.example .env
+# Set JWT_SECRET to a long random value
 # Create PostgreSQL database/role first (see docs/phase-2/setup.md)
 alembic upgrade head
 uvicorn app.main:app --reload --port 8000
+```
+
+### DEMO_MODE seed (optional)
+
+```powershell
+# In backend/.env set DEMO_MODE=true
+$env:DEMO_EMP104_PASSWORD = "<local-only-password>"
+$env:DEMO_ADMIN_PASSWORD = "<local-only-password>"
+python -m app.scripts.seed_demo
+# Or: python -m app.scripts.seed_demo --generate-passwords
 ```
 
 - API docs: http://localhost:8000/docs
