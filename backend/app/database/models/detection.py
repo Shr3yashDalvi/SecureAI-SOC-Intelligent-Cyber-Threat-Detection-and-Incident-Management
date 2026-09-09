@@ -159,6 +159,7 @@ class RiskAssessment(Base):
     risk_floor_applied: Mapped[bool] = mapped_column(Boolean, nullable=False, default=False)
     risk_floor_reason: Mapped[str | None] = mapped_column(String(255), nullable=True)
     completeness: Mapped[str] = mapped_column(String(32), nullable=False, default="PARTIAL")
+    calculation_mode: Mapped[str] = mapped_column(String(32), nullable=False, default="PRE_ML")
     weight_profile: Mapped[dict[str, Any]] = mapped_column(JSONB, nullable=False, default=dict)
     created_at: Mapped[datetime] = mapped_column(
         DateTime(timezone=True),
