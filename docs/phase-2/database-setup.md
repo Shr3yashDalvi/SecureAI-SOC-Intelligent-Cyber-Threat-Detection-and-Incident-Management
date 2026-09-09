@@ -20,10 +20,11 @@ Driver: `postgresql+psycopg` (psycopg v3).
 
 ## Migration
 
-File:
+Files:
 
 ```text
 backend/alembic/versions/20260904_0001_create_initial_schema.py
+backend/alembic/versions/20260909_0002_research_alignment_schema.py
 ```
 
 Apply:
@@ -43,9 +44,12 @@ Authentication / portal:
 
 Security / detection / SOC storage:
 
-- `security_events`
-- `detection_rules`, `behaviour_profiles`, `risk_assessments`
-- `model_versions`
+- `security_events` (`occurred_at`, `received_at`, `city`, `country`, indexes on `user_id` / `event_type` / `occurred_at` / `source_ip`)
+- `detection_rules`, `rule_results`
+- `ml_predictions`, `anomaly_results`
+- `behaviour_profiles` (includes `usual_city` / `usual_country` for EMP-104 baselines)
+- `risk_assessments` (includes `base_risk`, `risk_floor_applied`, `risk_floor_reason`)
+- `model_versions`, `analyst_feedback`
 - `alerts`, `incidents`, `incident_notes`, `incident_actions`
 - `audit_logs`
 

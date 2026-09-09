@@ -1,43 +1,38 @@
 # Project Status
 
-Current Phase: Phase 2  
-Status: Complete
+Current Phase: Phase 2 — Project Foundation and Database Setup  
+Status: IMPLEMENTED (live PostgreSQL migration verification pending)
 
-## Completed
+## Phase 2
 
-- FastAPI foundation
-- React foundation
-- PostgreSQL development database configuration
-- SQLAlchemy setup
-- Alembic migrations (initial schema file)
-- initial database schema definition
-- health checks
-- frontend/backend connectivity page
-- Docker development environment files
-- foundation tests
+IMPLEMENTED, but live PostgreSQL migration verification is still pending.
+
+Initial schema and Alembic migration are implemented and covered by foundation tests. Application against the live PostgreSQL development instance remains pending because the local `secureai` PostgreSQL credentials are not currently authenticating.
+
+### Completed
+
+- FastAPI / React / PostgreSQL foundation
+- SQLAlchemy + Alembic schema (including research-alignment migration)
+- Health checks and system status page
+- `DEMO_MODE` configuration (default `false`)
+- Research-aligned models (EMP-104 fields, behaviour baseline, event `occurred_at`, risk-floor columns, confidential file metadata)
+- Demo scenario documentation (`docs/demo/`)
+
+### Live database note
+
+```text
+Live PostgreSQL: PENDING — local secureai credentials currently fail authentication
+Alembic on live PostgreSQL: PENDING VERIFICATION
+```
+
+Do not treat Phase 2 database migration as fully verified until `alembic upgrade head` succeeds against the real development database.
 
 ## Not Yet Implemented
 
-- Authentication
-- JWT
-- RBAC
-- Security detection
-- ML
-- Risk engine
-- Alerts
-- Incidents
+- Authentication / JWT / RBAC
+- Security detection rules
+- ML / risk / alerts / incidents
 - Full SOC dashboard
-
-## Local note
-
-Apply the database migration after creating the PostgreSQL role/database:
-
-```powershell
-$env:PGPASSWORD = "<postgres-superuser-password>"
-powershell -ExecutionPolicy Bypass -File scripts/create-postgres-db.ps1
-cd backend
-.\.venv\Scripts\alembic.exe upgrade head
-```
 
 ## Next Phase
 

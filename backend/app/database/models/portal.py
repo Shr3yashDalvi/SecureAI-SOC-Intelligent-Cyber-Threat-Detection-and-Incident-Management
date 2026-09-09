@@ -3,12 +3,17 @@ from __future__ import annotations
 from datetime import datetime
 
 from sqlalchemy import BigInteger, Boolean, DateTime, ForeignKey, Integer, String, UniqueConstraint, func
-from sqlalchemy.orm import Mapped, mapped_column, relationship
+from sqlalchemy.orm import Mapped, mapped_column, relationship, synonym
 
 from app.database.base import Base
 
 
 class CompanyFile(Base):
+    """Portal file metadata. ``classification`` holds PUBLIC/INTERNAL/CONFIDENTIAL/RESTRICTED.
+
+    Research synonym: ``sensitivity`` → ``classification``, ``uploaded_by`` → ``created_by``.
+    """
+
     __tablename__ = "company_files"
 
     id: Mapped[int] = mapped_column(Integer, primary_key=True, autoincrement=True)
@@ -28,6 +33,9 @@ class CompanyFile(Base):
         onupdate=func.now(),
         nullable=False,
     )
+
+    sensitivity = synonym("classification")
+    uploaded_by = synonym("created_by")
 
     permissions = relationship(
         "FilePermission",

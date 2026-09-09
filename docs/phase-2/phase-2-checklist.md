@@ -20,9 +20,11 @@
 - [x] indexes/constraints reviewed
 - [x] Alembic configured
 - [x] initial migration generated (`create_initial_schema`)
+- [x] research alignment migration generated (`research_alignment_schema`)
 - [ ] migration successfully applied (local step: create role/DB then `alembic upgrade head`)
 - [x] `/health` works
 - [x] `/health/database` endpoint implemented (returns 503 until DB is migrated)
+- [x] `DEMO_MODE` config (default false)
 - [x] backend tests pass
 
 ## Frontend
@@ -43,6 +45,14 @@
 - [ ] Docker Compose runtime validated (Docker not installed in current environment)
 - [ ] React → FastAPI live check (run after backend + DB are up)
 - [ ] FastAPI → PostgreSQL live check (run after migration)
+
+## Research alignment
+
+- [x] Phase 1 vs research conflicts documented
+- [x] EMP-104 / behaviour / event / risk-floor / confidential metadata supported in schema
+- [x] `docs/demo/account-takeover-scenario.md` written
+- [x] `docs/demo/low-and-slow-exfiltration.md` written (research-only)
+- [x] Attack/detection pipeline **not** implemented (schema/docs only)
 
 ## Docs / hygiene
 

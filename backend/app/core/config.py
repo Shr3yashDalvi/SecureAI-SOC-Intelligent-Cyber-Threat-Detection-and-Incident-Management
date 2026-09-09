@@ -30,6 +30,7 @@ class Settings(BaseSettings):
         default="http://localhost:5173",
         alias="FRONTEND_ORIGIN",
     )
+    demo_mode: bool = Field(default=False, alias="DEMO_MODE")
     log_level: str = Field(default="INFO", alias="LOG_LEVEL")
 
     @property
