@@ -110,6 +110,23 @@ def require_security_analyst(
     return auth
 
 
+def require_alert_reader(
+    auth: AuthContext = Depends(require_authenticated_user),
+) -> AuthContext:
+    """Analyst/Admin manage alerts. Auditor is read-only at the router layer."""
+    if auth.role not in {"SECURITY_ANALYST", "ADMIN", "AUDITOR"}:
+        forbidden("FORBIDDEN", "You do not have permission to perform this action.")
+    return auth
+
+
+def require_incident_reader(
+    auth: AuthContext = Depends(require_authenticated_user),
+) -> AuthContext:
+    if auth.role not in {"SECURITY_ANALYST", "ADMIN", "AUDITOR"}:
+        forbidden("FORBIDDEN", "You do not have permission to perform this action.")
+    return auth
+
+
 def require_admin_or_record_attempt(
     request: Request,
     auth: AuthContext = Depends(require_authenticated_user),
