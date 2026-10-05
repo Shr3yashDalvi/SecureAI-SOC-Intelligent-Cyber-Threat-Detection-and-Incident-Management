@@ -1,0 +1,64 @@
+import { Alert, Button, CircularProgress, Stack, Typography } from '@mui/material'
+import { useEffect, useState } from 'react'
+import { Link as RouterLink, useParams } from 'react-router-dom'
+import { useAuth } from '../../auth/AuthContext'
+import { acknowledgeAlert, AlertDetail, getAlert, pendingModelLabel } from '../../api/soc'
+
+export function AlertDetailPage() {
+  const { id } = useParams()
+  const { user } = useAuth()
+  const [alert, setAlert] = useState<AlertDetail | null>(null)
+  const [error, setError] = useState<string | null>(null)
+  const readOnly = user?.role === 'AUDITOR'
+
+  useEffect(() => {
+    if (!id) {
+      return
+    }
+    getAlert(Number(id))
+      .then(setAlert)
+      .catch(() => setError('Unable to load alert.'))
+  }, [id])
+
+  if (error) {
+    return <Alert severity="error">{error}</Alert>
+  }
+  if (alert === null) {
+    return <CircularProgress aria-label="Loading alert" />
+  }
+
+  return (
+    <Stack spacing={2}>
+      <Typography variant="h4" component="h1">
+        {alert.alert_code}
+      </Typography>
+      <Typography>Employee: {alert.employee_code ?? 'Unknown'}</Typography>
+      <Typography>Primary threat: {alert.threat_type}</Typography>
+      <Typography>
+        Risk: {alert.risk_score} ({alert.risk_level ?? alert.severity})
+      </Typography>
+      <Typography>Calculation mode: {alert.calculation_mode ?? 'PRE_ML'}</Typography>
+      <Typography>Supporting threats: {alert.supporting_threats.join(', ') || 'None'}</Typography>
+      <Typography>Rule score: {alert.rule_score ?? 'n/a'}</Typography>
+      <Typography>Behaviour score: {alert.behaviour_score ?? 'n/a'}</Typography>
+      <Typography>ML score: {pendingModelLabel(alert.ml_score)}</Typography>
+      <Typography>Anomaly score: {pendingModelLabel(alert.anomaly_score)}</Typography>
+      <Typography>Status: {alert.status}</Typography>
+      {!readOnly ? (
+        <Button
+          variant="contained"
+          onClick={() => {
+            void acknowledgeAlert(alert.id).then(setAlert)
+          }}
+        >
+          Acknowledge alert
+        </Button>
+      ) : null}
+      {alert.incident_id ? (
+        <Button component={RouterLink} to={`/soc/incidents/${alert.incident_id}`}>
+          Open incident {alert.incident_code}
+        </Button>
+      ) : null}
+    </Stack>
+  )
+}
