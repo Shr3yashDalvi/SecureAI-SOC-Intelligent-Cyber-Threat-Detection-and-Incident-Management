@@ -12,7 +12,10 @@ from app.database.base import Base
 
 class Alert(Base):
     __tablename__ = "alerts"
-    __table_args__ = (UniqueConstraint("alert_code", name="uq_alerts_alert_code"),)
+    __table_args__ = (
+        UniqueConstraint("alert_code", name="uq_alerts_alert_code"),
+        UniqueConstraint("risk_assessment_id", name="uq_alerts_risk_assessment_id"),
+    )
 
     id: Mapped[int] = mapped_column(Integer, primary_key=True, autoincrement=True)
     alert_code: Mapped[str] = mapped_column(String(64), nullable=False)
