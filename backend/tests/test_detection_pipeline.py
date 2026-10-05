@@ -336,8 +336,18 @@ def test_account_takeover_integration(auth_client: tuple[TestClient, sessionmake
         assert result.risk.ml_score is None
         assert result.risk.anomaly_score is None
         assert result.risk.calculation_mode == "PRE_ML"
-        assert db.query(Alert).count() == 0
-        assert db.query(Incident).count() == 0
+        assert db.query(Alert).count() == 1
+        assert db.query(Incident).count() == 1
+        assert result.alert is not None
+        assert result.incident is not None
+        assert result.alert.threat_type == POSSIBLE_ACCOUNT_TAKEOVER
+        assert result.alert.severity == "CRITICAL"
+        assert result.incident.status == "NEW"
+        second = process_security_event(db, anchor.id)
+        assert db.query(Alert).count() == 1
+        assert db.query(Incident).count() == 1
+        assert second.alert is not None and second.alert.id == result.alert.id
+        assert second.incident is not None and second.incident.id == result.incident.id
 
         # expose scores for review summary via attributes
         test_account_takeover_integration.rule_score = result.rules.rule_score  # type: ignore[attr-defined]
