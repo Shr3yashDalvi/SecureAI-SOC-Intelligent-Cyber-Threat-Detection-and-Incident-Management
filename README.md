@@ -1,10 +1,10 @@
 # SecureAI SOC: Intelligent Cyber Threat Detection and Incident Management
 
-**Current Development Status: Phase 7 — Behaviour + PRE-ML Risk (Phases 5–7 COMPLETE / TEST VALIDATED)**
+**Current Development Status: Phase 8 — Alerts and Incident Management (COMPLETE / TEST VALIDATED)**
 
 SecureAI SOC is a final-year Information Technology project. It is a prototype security operations system that collects application security events from a demo company portal, analyses them with rules, machine learning, anomaly detection and user-behaviour analysis, calculates a risk score, and manages alerts and incidents.
 
-Phases 0–4 are complete. Phases 5–7 add correlation, feature engineering, deterministic rules, behaviour scoring, and **PRE-ML** risk (rules + behaviour only). Random Forest, Isolation Forest, SHAP, alerts, and incidents are **not** implemented yet.
+Phases 0–7 are complete. Phase 8 adds HIGH/CRITICAL alerts, CRITICAL incidents, and a functional analyst investigation workflow. Random Forest, Isolation Forest, SHAP, the full research risk formula, and the final SOC dashboard are **not** implemented yet.
 
 ```text
 Academic Project Team:
@@ -41,17 +41,17 @@ Version 1 monitors authentication, access-control and file-activity events from 
 
 ## Current project phase
 
-**Phases 5–7 — Events → Features → Rules → Behaviour → PRE-ML Risk**
+**Phase 8 — Alerts + Incident Management**
 
 Status: **COMPLETE / TEST VALIDATED**
 
-Implemented: correlation windows, research feature snapshots, six deterministic threats, behaviour score, PRE-ML risk + floors, EMP-104 account-takeover and low-and-slow integration tests.
+Implemented: PRE-ML risk → alert policy → incident cases, analyst notes/actions, Phase 1 incident state machine, `/soc/alerts` and `/soc/incidents` pages.
 
-Not yet implemented: Random Forest, Isolation Forest, SHAP, full research risk formula, alerts, incidents, full SOC dashboard.
+Not yet implemented: Random Forest, Isolation Forest, SHAP, full research risk formula, WebSockets, full SOC dashboard.
 
 Infrastructure: Live PostgreSQL / Alembic remain **PENDING VERIFICATION** (local `secureai` credentials are not authenticating).
 
-See `PROJECT_STATUS.md` and `docs/phase-0/` … `docs/phase-7/`.
+See `PROJECT_STATUS.md` and `docs/phase-0/` … `docs/phase-8/`.
 
 ## Local startup
 

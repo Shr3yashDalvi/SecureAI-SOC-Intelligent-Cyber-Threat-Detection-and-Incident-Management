@@ -1,6 +1,6 @@
 # Official Account Takeover Demonstration Scenario
 
-**Status:** Phases 5–7 pipeline implemented and test-validated (features → rules → behaviour → PRE-ML risk). Alerts/incidents and ML models still pending.
+**Status:** Phases 5–8 pipeline implemented and test-validated through PRE-ML risk, alert, and incident. ML models are not implemented yet.
 
 ---
 
@@ -17,53 +17,56 @@ Average downloads: 8 per day
 
 ---
 
-## Implemented raw sources
-
-### Phase 3 (authentication)
-
-- [x] `LOGIN_FAILED` / `LOGIN_SUCCESS`
-- [x] `UNKNOWN_DEVICE_LOGIN` / `OFF_HOURS_LOGIN` / `NEW_LOCATION_LOGIN`
-- [x] RBAC + `ADMIN_ACCESS_ATTEMPT` on admin probe denial
-
-### Phase 4 (portal / files)
-
-- [x] Employee portal
-- [x] File browsing
-- [x] File download
-- [x] Restricted access attempt → `RESTRICTED_RESOURCE_ACCESS`
-- [x] Admin access attempt → `ADMIN_ACCESS_ATTEMPT`
-- [x] `FILE_VIEW` / `FILE_DOWNLOAD` / `SENSITIVE_FILE_ACCESS`
-
-### Phases 5–7 (detection pipeline)
-
-- [x] Feature correlation (`failed_logins_5_min`, downloads windows, device/location, …)
-- [x] Deterministic rules: `BRUTE_FORCE`, `SUSPICIOUS_LOGIN`, `UNAUTHORIZED_ACCESS`,
-      `MASS_DOWNLOAD`, `POSSIBLE_DATA_EXFILTRATION`, `POSSIBLE_ACCOUNT_TAKEOVER`
-- [x] Behaviour score + PRE-ML risk floors (CRITICAL for full ATO sequence)
-- [ ] Random Forest / Isolation Forest / SHAP
-- [ ] Alerts / incidents
-
----
-
-## Attack sequence (demo / integration test)
+## Attack sequence
 
 ```text
+EMP-104
+↓
 18 failed logins
-→ successful login at 03:00
-→ unknown device
-→ new location
-→ admin access attempt
-→ 650 confidential downloads
-→ features + rules + behaviour + PRE_ML risk (CRITICAL)
-→ alert → incident   [Phase 8+]
+↓
+03:00 successful login
+↓
+unknown device
+↓
+new location
+↓
+admin access attempt
+↓
+650 confidential downloads
+↓
+BRUTE_FORCE
+↓
+SUSPICIOUS_LOGIN
+↓
+UNAUTHORIZED_ACCESS
+↓
+MASS_DOWNLOAD
+↓
+POSSIBLE_DATA_EXFILTRATION
+↓
+POSSIBLE_ACCOUNT_TAKEOVER
+↓
+PRE-ML Risk = 100
+↓
+CRITICAL
+↓
+Alert Created
+↓
+Incident Created
+↓
+Analyst Investigation
 ```
 
-Expected PRE-ML outcomes for the controlled sequence:
+Validated Phase 8 outcomes:
 
-- all six threats triggered
-- final pre-ML risk ≥ 91 → `CRITICAL`
-- `ml_score` / `anomaly_score` = NULL
-- no Alert / Incident rows yet
+- exactly **1 alert** and **1 incident**
+- repeated processing reuses the same alert and incident
+- primary threat `POSSIBLE_ACCOUNT_TAKEOVER`
+- supporting threats retained
+- `ml_score` / `anomaly_score` = NULL (not implemented)
+- Random Forest / Isolation Forest / SHAP / full research risk: **NOT IMPLEMENTED**
+- WebSockets: **DEFERRED**
+- Full SOC dashboard: **NOT IMPLEMENTED**
 
 `security_events.occurred_at` must be able to store `03:00` even if the presentation runs in daytime.
 Clients must not arbitrarily spoof timestamps in normal mode.
