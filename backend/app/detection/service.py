@@ -7,7 +7,8 @@ from dataclasses import dataclass
 from sqlalchemy.orm import Session
 
 from app.core.config import get_settings
-from app.database.models import EventFeatureSnapshot, RiskAssessment, RuleResult, SecurityEvent
+from app.alerts.service import apply_alert_policy
+from app.database.models import Alert, EventFeatureSnapshot, Incident, RiskAssessment, RuleResult, SecurityEvent
 from app.detection.behaviour import score_behaviour
 from app.detection.features import compute_features_for_event
 from app.detection.risk import calculate_pre_ml_risk
@@ -23,6 +24,8 @@ class PipelineResult:
     behaviour: BehaviourEvaluation
     risk: RiskEvaluation
     risk_assessment: RiskAssessment
+    alert: Alert | None = None
+    incident: Incident | None = None
 
 
 def _upsert_snapshot(
@@ -63,6 +66,9 @@ def _replace_rule_results(
 ) -> None:
     db.query(RuleResult).filter(RuleResult.event_id == event.id).delete()
     for row in evaluation.results:
+        details = dict(row.get("details") or {})
+        if row.get("threat_type"):
+            details.setdefault("threat_type", row["threat_type"])
         db.add(
             RuleResult(
                 event_id=event.id,
@@ -70,7 +76,7 @@ def _replace_rule_results(
                 triggered=bool(row["triggered"]),
                 score_contribution=int(row["score_contribution"]),
                 severity=row.get("severity"),
-                details=row.get("details") or {},
+                details=details,
                 explanation=row.get("explanation"),
             )
         )
@@ -107,7 +113,7 @@ def _upsert_risk(
 
 
 def process_security_event(db: Session, event_id: int) -> PipelineResult:
-    """Idempotent pipeline for one reference security event. Does not create alerts/incidents."""
+    """Idempotent pipeline: features → rules → behaviour → PRE-ML risk → alert/incident policy."""
     event = db.query(SecurityEvent).filter(SecurityEvent.id == event_id).one()
     features = compute_features_for_event(db, event)
     snapshot = _upsert_snapshot(db, event=event, features=features)
@@ -121,9 +127,14 @@ def process_security_event(db: Session, event_id: int) -> PipelineResult:
         settings=get_settings(),
     )
     assessment = _upsert_risk(db, event=event, risk=risk)
+    alert, incident = apply_alert_policy(db, assessment)
     db.commit()
     db.refresh(snapshot)
     db.refresh(assessment)
+    if alert is not None:
+        db.refresh(alert)
+    if incident is not None:
+        db.refresh(incident)
     return PipelineResult(
         features=features,
         snapshot=snapshot,
@@ -131,4 +142,6 @@ def process_security_event(db: Session, event_id: int) -> PipelineResult:
         behaviour=behaviour,
         risk=risk,
         risk_assessment=assessment,
+        alert=alert,
+        incident=incident,
     )

@@ -36,6 +36,8 @@ def process_event(
             "risk_floor_applied": result.risk.risk_floor_applied,
             "risk_floor_reason": result.risk.risk_floor_reason,
         },
+        "alert_id": result.alert.id if result.alert else None,
+        "incident_id": result.incident.id if result.incident else None,
     }
 
 
