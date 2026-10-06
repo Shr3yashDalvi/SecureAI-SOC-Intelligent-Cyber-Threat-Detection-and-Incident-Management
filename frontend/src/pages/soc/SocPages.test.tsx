@@ -88,7 +88,7 @@ describe('SOC pages', () => {
   it('shows empty alerts state', async () => {
     vi.mocked(socApi.listAlerts).mockResolvedValue([])
     renderPage(<AlertsPage />)
-    expect(await screen.findByText(/no security alerts yet/i)).toBeInTheDocument()
+    expect(await screen.findByText(/no active security alerts/i)).toBeInTheDocument()
   })
 
   it('shows alert load error', async () => {
@@ -257,9 +257,11 @@ describe('SOC pages', () => {
       '/soc/incidents/7',
     )
     expect(await screen.findByText('Possible Account Takeover — EMP-104')).toBeInTheDocument()
-    expect(screen.getByText(/LOGIN_FAILED/)).toBeInTheDocument()
-    expect(screen.getByText(/ML Attack Score: 98.50/i)).toBeInTheDocument()
-    expect(screen.getByText(/Anomaly Risk: 92.25/i)).toBeInTheDocument()
+    expect(screen.getByText(/LOGIN_FAILED \(18\)/)).toBeInTheDocument()
+    expect(screen.getByText('ML Attack Score')).toBeInTheDocument()
+    expect(screen.getByText('98.50')).toBeInTheDocument()
+    expect(screen.getByText('Anomaly Risk')).toBeInTheDocument()
+    expect(screen.getByText('92.25')).toBeInTheDocument()
     expect(screen.getByText(/failed_logins_5_min/i)).toBeInTheDocument()
     await userEvent.type(screen.getByLabelText(/investigation note/i), 'Investigating EMP-104 takeover sequence.')
     await userEvent.click(screen.getByRole('button', { name: /add note/i }))
