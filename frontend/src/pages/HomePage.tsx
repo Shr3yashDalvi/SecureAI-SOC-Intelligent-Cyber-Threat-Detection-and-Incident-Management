@@ -8,15 +8,16 @@ export function HomePage() {
         SecureAI SOC
       </Typography>
       <Typography color="text.secondary">
-        Demo company portal with PRE-ML detection. Analysts can investigate HIGH/CRITICAL alerts and
-        incidents. Random Forest, Isolation Forest, and the full SOC dashboard are not implemented yet.
+        Intelligent cyber threat detection and incident management. Employees use a light company
+        portal. Analysts, admins, and auditors use a dark SOC workspace with live-looking dashboards,
+        alerts, incidents, and ML evidence.
       </Typography>
       <Stack direction={{ xs: 'column', sm: 'row' }} spacing={1}>
         <Button component={RouterLink} to="/login" variant="contained">
           Employee portal login
         </Button>
-        <Button component={RouterLink} to="/soc/alerts" variant="outlined">
-          SOC alerts
+        <Button component={RouterLink} to="/soc" variant="outlined">
+          SOC command center
         </Button>
         <Button component={RouterLink} to="/system-status" variant="outlined">
           Open system status

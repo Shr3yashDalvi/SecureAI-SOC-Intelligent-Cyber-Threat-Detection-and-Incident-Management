@@ -1,11 +1,7 @@
 :root {
-  font-family: "IBM Plex Sans", "Segoe UI", sans-serif;
+  font-family: "Inter", "Segoe UI", sans-serif;
   line-height: 1.5;
   font-weight: 400;
-  color: #102a43;
-  background:
-    radial-gradient(circle at top left, rgba(15, 76, 129, 0.12), transparent 40%),
-    linear-gradient(180deg, #f5f8fb 0%, #e8eef5 100%);
   min-height: 100%;
 }
 

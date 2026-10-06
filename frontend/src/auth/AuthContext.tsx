@@ -12,7 +12,7 @@ import { AuthUser, fetchMe, login as apiLogin, logout as apiLogout } from '../ap
 type AuthContextValue = {
   user: AuthUser | null
   loading: boolean
-  login: (email: string, password: string) => Promise<void>
+  login: (email: string, password: string) => Promise<AuthUser>
   logout: () => Promise<void>
   isAuthenticated: boolean
 }
@@ -52,6 +52,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     sessionStorage.setItem(ACCESS_KEY, result.access_token)
     sessionStorage.setItem(REFRESH_KEY, result.refresh_token)
     setUser(result.user)
+    return result.user
   }, [])
 
   const logout = useCallback(async () => {

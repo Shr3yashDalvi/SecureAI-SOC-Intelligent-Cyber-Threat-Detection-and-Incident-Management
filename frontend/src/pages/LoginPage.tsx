@@ -2,10 +2,11 @@ import { FormEvent, useState } from 'react'
 import { Alert, Box, Button, Stack, TextField, Typography } from '@mui/material'
 import { Link as RouterLink, Navigate, useNavigate } from 'react-router-dom'
 import { useAuth } from '../auth/AuthContext'
+import { landingPathForRole } from '../auth/landing'
 import axios from 'axios'
 
 export function LoginPage() {
-  const { login, isAuthenticated, loading } = useAuth()
+  const { login, isAuthenticated, loading, user } = useAuth()
   const navigate = useNavigate()
   const [email, setEmail] = useState('emp104@demo.local')
   const [password, setPassword] = useState('')
@@ -13,7 +14,7 @@ export function LoginPage() {
   const [submitting, setSubmitting] = useState(false)
 
   if (!loading && isAuthenticated) {
-    return <Navigate to="/employee" replace />
+    return <Navigate to={landingPathForRole(user?.role)} replace />
   }
 
   async function onSubmit(event: FormEvent) {
@@ -21,8 +22,8 @@ export function LoginPage() {
     setSubmitting(true)
     setError(null)
     try {
-      await login(email, password)
-      navigate('/employee')
+      const signedIn = await login(email, password)
+      navigate(landingPathForRole(signedIn.role))
     } catch (err) {
       if (axios.isAxiosError(err)) {
         setError(err.response?.data?.error?.message ?? 'Login failed.')

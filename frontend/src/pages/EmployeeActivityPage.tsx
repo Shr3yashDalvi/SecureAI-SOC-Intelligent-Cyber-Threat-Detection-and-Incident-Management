@@ -1,19 +1,9 @@
 import { useEffect, useState } from 'react'
-import {
-  Alert,
-  Box,
-  Button,
-  CircularProgress,
-  Stack,
-  Table,
-  TableBody,
-  TableCell,
-  TableHead,
-  TableRow,
-  Typography,
-} from '@mui/material'
-import { Link as RouterLink } from 'react-router-dom'
+import { Alert, Box, Card, CardContent, Stack, Typography } from '@mui/material'
 import { ActivityItem, fetchMyActivity } from '../api/files'
+import { EmptyState } from '../components/common/EmptyState'
+import { LoadingState } from '../components/common/LoadingState'
+import { PageHeader } from '../components/common/PageHeader'
 
 export function EmployeeActivityPage() {
   const [items, setItems] = useState<ActivityItem[]>([])
@@ -29,41 +19,29 @@ export function EmployeeActivityPage() {
 
   return (
     <Box>
-      <Stack direction="row" justifyContent="space-between" sx={{ mb: 2 }}>
-        <Typography variant="h4" component="h1">
-          My Activity
-        </Typography>
-        <Button component={RouterLink} to="/employee">
-          Back
-        </Button>
-      </Stack>
-
-      {loading ? <CircularProgress aria-label="Loading activity" /> : null}
+      <PageHeader
+        kicker="History"
+        title="My Activity"
+        subtitle="Only your own portal events are shown. Detection details stay in the SOC workspace."
+      />
+      {loading ? <LoadingState label="Loading activity" /> : null}
       {error ? <Alert severity="error">{error}</Alert> : null}
       {!loading && !error && items.length === 0 ? (
-        <Alert severity="info">No recent portal activity.</Alert>
+        <EmptyState>No recent portal activity.</EmptyState>
       ) : null}
-
-      {items.length > 0 ? (
-        <Table size="small">
-          <TableHead>
-            <TableRow>
-              <TableCell>When</TableCell>
-              <TableCell>Event</TableCell>
-              <TableCell>Resource</TableCell>
-            </TableRow>
-          </TableHead>
-          <TableBody>
-            {items.map((item) => (
-              <TableRow key={item.event_id}>
-                <TableCell>{new Date(item.occurred_at).toLocaleString()}</TableCell>
-                <TableCell>{item.event_type}</TableCell>
-                <TableCell>{item.resource ?? '—'}</TableCell>
-              </TableRow>
-            ))}
-          </TableBody>
-        </Table>
-      ) : null}
+      <Stack spacing={1.5}>
+        {items.map((item) => (
+          <Card key={item.event_id}>
+            <CardContent>
+              <Typography variant="caption" color="text.secondary">
+                {new Date(item.occurred_at).toLocaleString()}
+              </Typography>
+              <Typography variant="h6">{item.event_type}</Typography>
+              <Typography color="text.secondary">{item.resource ?? 'Portal'}</Typography>
+            </CardContent>
+          </Card>
+        ))}
+      </Stack>
     </Box>
   )
 }

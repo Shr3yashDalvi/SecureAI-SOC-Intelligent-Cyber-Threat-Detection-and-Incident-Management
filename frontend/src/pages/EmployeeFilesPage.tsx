@@ -1,21 +1,24 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useMemo, useState } from 'react'
 import {
   Alert,
   Box,
   Button,
   Chip,
-  CircularProgress,
+  MenuItem,
   Stack,
   Table,
   TableBody,
   TableCell,
   TableHead,
   TableRow,
+  TextField,
   Typography,
 } from '@mui/material'
 import axios from 'axios'
-import { Link as RouterLink } from 'react-router-dom'
 import { CompanyFileItem, downloadFile, listFiles, viewFile } from '../api/files'
+import { EmptyState } from '../components/common/EmptyState'
+import { LoadingState } from '../components/common/LoadingState'
+import { PageHeader } from '../components/common/PageHeader'
 
 function sensitivityColor(value: string): 'default' | 'success' | 'warning' | 'error' | 'info' {
   switch (value) {
@@ -37,6 +40,8 @@ export function EmployeeFilesPage() {
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState<string | null>(null)
   const [message, setMessage] = useState<string | null>(null)
+  const [query, setQuery] = useState('')
+  const [classification, setClassification] = useState('ALL')
 
   useEffect(() => {
     listFiles()
@@ -44,6 +49,16 @@ export function EmployeeFilesPage() {
       .catch(() => setError('Unable to load files.'))
       .finally(() => setLoading(false))
   }, [])
+
+  const visible = useMemo(
+    () =>
+      files.filter((file) => {
+        const matchesQuery = file.name.toLowerCase().includes(query.toLowerCase())
+        const matchesClass = classification === 'ALL' || file.sensitivity === classification
+        return matchesQuery && matchesClass
+      }),
+    [files, query, classification],
+  )
 
   async function handleView(file: CompanyFileItem) {
     setMessage(null)
@@ -77,35 +92,60 @@ export function EmployeeFilesPage() {
 
   return (
     <Box>
-      <Stack direction="row" justifyContent="space-between" sx={{ mb: 2 }}>
-        <Typography variant="h4" component="h1">
-          Company Files
-        </Typography>
-        <Button component={RouterLink} to="/employee">
-          Back
-        </Button>
+      <PageHeader
+        kicker="Documents"
+        title="Company Files"
+        subtitle="Search and open documents you are authorized to view."
+      />
+      <Stack direction={{ xs: 'column', sm: 'row' }} spacing={1.5} sx={{ mb: 2 }}>
+        <TextField
+          size="small"
+          label="Search files"
+          value={query}
+          onChange={(event) => setQuery(event.target.value)}
+        />
+        <TextField
+          select
+          size="small"
+          label="Classification"
+          value={classification}
+          onChange={(event) => setClassification(event.target.value)}
+          sx={{ minWidth: 180 }}
+        >
+          {['ALL', 'PUBLIC', 'INTERNAL', 'CONFIDENTIAL', 'RESTRICTED'].map((value) => (
+            <MenuItem key={value} value={value}>
+              {value}
+            </MenuItem>
+          ))}
+        </TextField>
       </Stack>
-
-      {loading ? <CircularProgress aria-label="Loading files" /> : null}
+      {loading ? <LoadingState label="Loading files" /> : null}
       {!loading && files.length === 0 && !error ? (
-        <Alert severity="info">No company files are available.</Alert>
+        <EmptyState>No company files are available.</EmptyState>
       ) : null}
-      {error ? <Alert severity="error" sx={{ mb: 2 }}>{error}</Alert> : null}
-      {message ? <Alert severity="success" sx={{ mb: 2 }}>{message}</Alert> : null}
-
-      {files.length > 0 ? (
+      {error ? (
+        <Alert severity="error" sx={{ mb: 2 }}>
+          {error}
+        </Alert>
+      ) : null}
+      {message ? (
+        <Alert severity="success" sx={{ mb: 2 }}>
+          {message}
+        </Alert>
+      ) : null}
+      {visible.length > 0 ? (
         <Table size="small">
           <TableHead>
             <TableRow>
               <TableCell>File Name</TableCell>
               <TableCell>Description</TableCell>
-              <TableCell>Sensitivity</TableCell>
+              <TableCell>Classification</TableCell>
               <TableCell>Access</TableCell>
               <TableCell align="right">Actions</TableCell>
             </TableRow>
           </TableHead>
           <TableBody>
-            {files.map((file) => (
+            {visible.map((file) => (
               <TableRow key={file.id}>
                 <TableCell>{file.name}</TableCell>
                 <TableCell>{file.description ?? '—'}</TableCell>
@@ -127,6 +167,9 @@ export function EmployeeFilesPage() {
             ))}
           </TableBody>
         </Table>
+      ) : null}
+      {!loading && files.length > 0 && visible.length === 0 ? (
+        <Typography color="text.secondary">No files match the current filters.</Typography>
       ) : null}
     </Box>
   )
