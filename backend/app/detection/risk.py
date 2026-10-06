@@ -1,7 +1,4 @@
-"""PRE-ML risk calculation with research risk floors (Phase 7).
-
-ml_score and anomaly_score remain NULL until ML phases.
-"""
+"""PRE-ML and FULL hybrid risk with authoritative deterministic floors."""
 
 from __future__ import annotations
 
@@ -102,6 +99,58 @@ def calculate_pre_ml_risk(
             "anomaly": None,
             "mode": "PRE_ML",
             "available_weight_sum": available,
+        },
+        display_score=display,
+    )
+
+
+def calculate_full_risk(
+    *,
+    ml_score: float,
+    anomaly_score: float,
+    rule_score: float,
+    behaviour_score: float,
+    triggered_threats: dict[str, bool],
+    settings: Settings | None = None,
+) -> RiskEvaluation:
+    """Fuse two ML signals, rules, and behaviour using the research formula."""
+    cfg = settings or get_settings()
+    components = {
+        "ml": min(100.0, max(0.0, float(ml_score))),
+        "anomaly": min(100.0, max(0.0, float(anomaly_score))),
+        "rules": min(100.0, max(0.0, float(rule_score))),
+        "behaviour": min(100.0, max(0.0, float(behaviour_score))),
+    }
+    weights = {
+        "ml": cfg.risk_weight_ml,
+        "anomaly": cfg.risk_weight_anomaly,
+        "rules": cfg.risk_weight_rules,
+        "behaviour": cfg.risk_weight_behaviour,
+    }
+    weight_sum = sum(weights.values())
+    if not math.isclose(weight_sum, 1.0, rel_tol=0.0, abs_tol=1e-9):
+        raise ValueError("FULL risk weights must sum to 1.0")
+    base = sum(components[name] * weights[name] for name in components)
+    floor, floor_reason = highest_risk_floor(triggered_threats, cfg)
+    floor_applied = floor is not None and floor > base
+    final = max(base, float(floor)) if floor_applied and floor is not None else base
+    final = min(100.0, max(0.0, final))
+    display = min(100, max(0, half_up_round(final)))
+    return RiskEvaluation(
+        ml_score=components["ml"],
+        anomaly_score=components["anomaly"],
+        rule_score=components["rules"],
+        behaviour_score=components["behaviour"],
+        base_risk=float(base),
+        final_risk=float(final),
+        risk_level=risk_level_for_score(display),
+        risk_floor_applied=floor_applied,
+        risk_floor_reason=floor_reason if floor_applied else None,
+        calculation_mode="FULL",
+        weight_profile={
+            **weights,
+            "mode": "FULL",
+            "available_weight_sum": weight_sum,
         },
         display_score=display,
     )

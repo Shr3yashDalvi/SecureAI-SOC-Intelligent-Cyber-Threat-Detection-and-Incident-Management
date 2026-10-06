@@ -59,7 +59,7 @@ class RuleResult(Base):
 
 
 class MLPrediction(Base):
-    """Random Forest output storage. No training/inference in Phase 2."""
+    """Random Forest prediction and compact SHAP explanation."""
 
     __tablename__ = "ml_predictions"
     __table_args__ = (UniqueConstraint("event_id", name="uq_ml_predictions_event_id"),)
@@ -72,6 +72,7 @@ class MLPrediction(Base):
     ml_score: Mapped[float | None] = mapped_column(Float, nullable=True)
     model_version: Mapped[str | None] = mapped_column(String(128), nullable=True)
     status: Mapped[str] = mapped_column(String(32), nullable=False, default="UNAVAILABLE")
+    explanation: Mapped[list[Any]] = mapped_column(JSONB, nullable=False, default=list)
     created_at: Mapped[datetime] = mapped_column(
         DateTime(timezone=True),
         server_default=func.now(),
@@ -141,7 +142,7 @@ class BehaviourProfile(Base):
 
 
 class RiskAssessment(Base):
-    """Combined risk storage. Includes research risk-floor fields; no calculation yet."""
+    """PRE-ML or FULL hybrid risk storage."""
 
     __tablename__ = "risk_assessments"
     __table_args__ = (UniqueConstraint("event_id", name="uq_risk_assessments_event_id"),)
@@ -160,6 +161,8 @@ class RiskAssessment(Base):
     risk_floor_reason: Mapped[str | None] = mapped_column(String(255), nullable=True)
     completeness: Mapped[str] = mapped_column(String(32), nullable=False, default="PARTIAL")
     calculation_mode: Mapped[str] = mapped_column(String(32), nullable=False, default="PRE_ML")
+    rf_model_version: Mapped[str | None] = mapped_column(String(128), nullable=True)
+    if_model_version: Mapped[str | None] = mapped_column(String(128), nullable=True)
     weight_profile: Mapped[dict[str, Any]] = mapped_column(JSONB, nullable=False, default=dict)
     created_at: Mapped[datetime] = mapped_column(
         DateTime(timezone=True),
