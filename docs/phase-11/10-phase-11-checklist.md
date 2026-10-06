@@ -1,0 +1,21 @@
+# Phase 11 Checklist
+
+- [x] Native PostgreSQL connectivity (psql + SQLAlchemy)
+- [x] Alembic upgrade head on a fresh database
+- [x] Alembic upgrade head on the application database
+- [x] Schema vs models
+- [x] Idempotent demo seed (four roles + EMP-104)
+- [x] Authentication against PostgreSQL
+- [x] RBAC 401 / 403
+- [x] Employee portal files + security events
+- [x] Detection pipeline including RF, IF, SHAP, FULL risk
+- [x] EMP-104 ATO on live PostgreSQL
+- [x] Low-and-slow regression
+- [x] Alert / incident idempotency
+- [x] ML PRE_ML fallback (no fake zeros)
+- [x] Error sanitization
+- [x] Session rollback + connection pool
+- [x] Secret scan (`.env` ignored)
+- [x] Docker not installed / not required
+- [x] Backend + frontend tests + production build
+- [ ] Docker Compose execution (deferred)

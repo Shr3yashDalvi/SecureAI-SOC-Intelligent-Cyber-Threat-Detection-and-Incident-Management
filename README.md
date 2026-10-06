@@ -1,12 +1,12 @@
 # SecureAI SOC: Intelligent Cyber Threat Detection and Incident Management
 
-**Current Development Status: Phase 10 — Final SOC Dashboard & Analytics (COMPLETE / TEST VALIDATED)**
+**Current Development Status: Phase 11 — Full System Integration, Live PostgreSQL & Hardening (COMPLETE / TEST VALIDATED)**
 
 SecureAI SOC is a final-year Information Technology project. It is a prototype security operations system that collects application security events from a demo company portal, analyses them with rules, machine learning, anomaly detection and user-behaviour analysis, calculates a risk score, and manages alerts and incidents.
 
-Phases 0–9 are complete. Phase 10 adds role-based light/dark workspaces, a SOC
-command center, admin and auditor consoles, and Recharts analytics over real
-API aggregations. WebSockets, Agentic AI, and production deployment are **not**
+Phases 0–10 are complete. Phase 11 verifies the whole stack against native
+PostgreSQL (Alembic live apply, seed, authentication, detection, SOC UI).
+WebSockets, Agentic AI, Docker execution, and production deployment are **not**
 implemented.
 
 ```text
@@ -44,19 +44,23 @@ Version 1 monitors authentication, access-control and file-activity events from 
 
 ## Current project phase
 
-**Phase 10 — Final SOC Dashboard & Analytics**
+**Phase 11 — Full System Integration, Live PostgreSQL & Hardening**
 
 Status: **COMPLETE / TEST VALIDATED**
 
-Implemented: role-based themes, employee workspace, SOC overview, alert/incident
-polish, ML model page, admin control center, auditor console, and
-`GET /api/v1/dashboard/overview`.
+Implemented: native PostgreSQL connectivity, Alembic live apply to
+`20261006_0006`, idempotent demo seed, live EMP-104 takeover, session/error
+hardening, and `pytest -m postgres` integration tests.
 
 Not yet implemented: Agentic AI, WebSockets, production deployment. Premium UI was not used. ML models and the risk formula are unchanged.
 
-Infrastructure: Live PostgreSQL / Alembic remain **PENDING VERIFICATION** (local `secureai` credentials are not authenticating).
+Infrastructure: Live PostgreSQL / Alembic **VERIFIED** on an isolated native
+user-space cluster at `127.0.0.1:5433` (the Windows PostgreSQL service on
+port 5432 had local password-authentication problems; that is a setup
+artifact, not a current product failure). Docker is **NOT INSTALLED** and
+was not used. See `docs/phase-11/01-postgresql-setup.md`.
 
-See `PROJECT_STATUS.md` and `docs/phase-0/` … `docs/phase-10/`.
+See `PROJECT_STATUS.md` and `docs/phase-0/` … `docs/phase-11/`.
 
 ## Local startup
 
@@ -69,7 +73,8 @@ python -m venv .venv
 pip install -r requirements.txt
 copy .env.example .env
 # Set JWT_SECRET to a long random value
-# Create PostgreSQL database/role first (see docs/phase-2/setup.md)
+# Native PostgreSQL: see docs/phase-11/01-postgresql-setup.md
+# python ..\scripts\ensure_native_postgres.py
 alembic upgrade head
 uvicorn app.main:app --reload --port 8000
 ```
