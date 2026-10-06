@@ -16,7 +16,7 @@ import {
   assignIncident,
   getIncident,
   IncidentDetail,
-  pendingModelLabel,
+  modelValueLabel,
   updateIncidentStatus,
 } from '../../api/soc'
 
@@ -90,11 +90,40 @@ export function IncidentDetailPage() {
       <Typography>Status: {incident.status}</Typography>
       <Typography>Assigned analyst: {incident.assigned_employee_code ?? 'Unassigned'}</Typography>
       <Typography>Calculation mode: {incident.calculation_mode ?? 'PRE_ML'}</Typography>
-      <Typography>Rule score: {incident.rule_score ?? 'n/a'}</Typography>
-      <Typography>Behaviour score: {incident.behaviour_score ?? 'n/a'}</Typography>
-      <Typography>ML score: {pendingModelLabel(incident.ml_score)}</Typography>
-      <Typography>Anomaly score: {pendingModelLabel(incident.anomaly_score)}</Typography>
+      <Typography>Rule Score: {incident.rule_score ?? 'n/a'}</Typography>
+      <Typography>Behaviour Score: {incident.behaviour_score ?? 'n/a'}</Typography>
+      <Typography>
+        ML Attack Score: {modelValueLabel(incident.ml_score, incident.rf_status)}
+      </Typography>
+      <Typography>
+        Random Forest Result: {incident.rf_prediction ?? modelValueLabel(null, incident.rf_status)}
+      </Typography>
+      <Typography>Random Forest Status: {incident.rf_status ?? 'PRE-ML mode'}</Typography>
+      <Typography>RF Model Version: {incident.rf_model_version ?? 'n/a'}</Typography>
+      <Typography>
+        Anomaly Risk: {modelValueLabel(incident.anomaly_score, incident.if_status)}
+      </Typography>
+      <Typography>Isolation Forest Status: {incident.if_status ?? 'PRE-ML mode'}</Typography>
+      <Typography>IF Model Version: {incident.if_model_version ?? 'n/a'}</Typography>
+      <Typography>
+        Raw Anomaly Score:{' '}
+        {incident.raw_anomaly_score === null ? 'n/a' : incident.raw_anomaly_score}
+      </Typography>
+      <Typography>Weighted Base Risk: {incident.base_risk ?? 'n/a'}</Typography>
+      <Typography>Final Risk: {incident.final_risk ?? incident.risk_score}</Typography>
       <Typography>Supporting threats: {incident.supporting_threats.join(', ') || 'None'}</Typography>
+      <Typography variant="h6">SHAP Top Factors</Typography>
+      {incident.shap_top_factors.length === 0 ? (
+        <Typography>Model unavailable / PRE-ML mode</Typography>
+      ) : (
+        <Stack component="ul" spacing={0.5} sx={{ pl: 2 }}>
+          {incident.shap_top_factors.map((factor) => (
+            <Typography component="li" key={factor.feature}>
+              {factor.feature}: value {factor.value}, contribution {factor.contribution.toFixed(4)}
+            </Typography>
+          ))}
+        </Stack>
+      )}
 
       <Typography variant="h6">Timeline</Typography>
       <Stack spacing={0.5} component="ul" sx={{ pl: 2 }}>

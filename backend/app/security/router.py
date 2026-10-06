@@ -35,6 +35,27 @@ def process_event(
             "anomaly_score": result.risk.anomaly_score,
             "risk_floor_applied": result.risk.risk_floor_applied,
             "risk_floor_reason": result.risk.risk_floor_reason,
+            "rf_model_version": result.random_forest.model_version,
+            "if_model_version": result.isolation_forest.model_version,
+        },
+        "random_forest": {
+            "status": result.random_forest.status,
+            "prediction": result.random_forest.prediction,
+            "attack_probability": result.random_forest.attack_probability,
+            "ml_score": result.random_forest.ml_score,
+            "model_version": result.random_forest.model_version,
+            "top_factors": [
+                factor.as_dict() for factor in result.random_forest.explanation
+            ],
+        },
+        "isolation_forest": {
+            "status": result.isolation_forest.status,
+            "is_anomaly": result.isolation_forest.is_anomaly,
+            "raw_anomaly_score": result.isolation_forest.raw_anomaly_score,
+            "normalized_anomaly_risk": (
+                result.isolation_forest.normalized_anomaly_risk
+            ),
+            "model_version": result.isolation_forest.model_version,
         },
         "alert_id": result.alert.id if result.alert else None,
         "incident_id": result.incident.id if result.incident else None,

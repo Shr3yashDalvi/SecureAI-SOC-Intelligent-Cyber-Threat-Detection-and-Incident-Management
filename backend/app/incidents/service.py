@@ -318,6 +318,9 @@ def build_timeline(db: Session, incident: Incident) -> list[dict[str, Any]]:
 def serialize_incident(db: Session, incident: Incident, *, detail: bool = False) -> dict[str, Any]:
     alert: Alert = incident.alert
     assessment: RiskAssessment | None = alert.risk_assessment
+    event = alert.event
+    prediction = event.ml_prediction
+    anomaly = event.anomaly_result
     assignee_code = employee_code_for(db, incident.assigned_to)
     payload: dict[str, Any] = {
         "id": incident.id,
@@ -352,6 +355,13 @@ def serialize_incident(db: Session, incident: Incident, *, detail: bool = False)
             "behaviour_score": assessment.behaviour_score if assessment else None,
             "ml_score": assessment.ml_score if assessment else None,
             "anomaly_score": assessment.anomaly_score if assessment else None,
+            "rf_prediction": prediction.prediction if prediction else None,
+            "rf_status": prediction.status if prediction else None,
+            "rf_model_version": assessment.rf_model_version if assessment else None,
+            "if_status": anomaly.status if anomaly else None,
+            "if_model_version": assessment.if_model_version if assessment else None,
+            "raw_anomaly_score": anomaly.raw_anomaly_score if anomaly else None,
+            "shap_top_factors": prediction.explanation if prediction else [],
             "base_risk": assessment.base_risk if assessment else None,
             "final_risk": assessment.final_risk if assessment else None,
             "risk_level": assessment.risk_level if assessment else incident.severity,

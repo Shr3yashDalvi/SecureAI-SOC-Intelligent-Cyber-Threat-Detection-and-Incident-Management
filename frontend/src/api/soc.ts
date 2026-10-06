@@ -20,6 +20,13 @@ export type AlertDetail = AlertSummary & {
   behaviour_score: number | null
   ml_score: number | null
   anomaly_score: number | null
+  rf_prediction: string | null
+  rf_status: string | null
+  rf_model_version: string | null
+  if_status: string | null
+  if_model_version: string | null
+  raw_anomaly_score: number | null
+  shap_top_factors: ShapFactor[]
   base_risk: number | null
   final_risk: number | null
   risk_level: string | null
@@ -76,6 +83,14 @@ export type IncidentDetail = IncidentSummary & {
   behaviour_score: number | null
   ml_score: number | null
   anomaly_score: number | null
+  rf_prediction: string | null
+  rf_status: string | null
+  rf_model_version: string | null
+  if_status: string | null
+  if_model_version: string | null
+  raw_anomaly_score: number | null
+  shap_top_factors: ShapFactor[]
+  base_risk: number | null
   final_risk: number | null
   risk_level: string | null
   supporting_threats: string[]
@@ -85,6 +100,13 @@ export type IncidentDetail = IncidentSummary & {
   actions: IncidentAction[]
   alert_code: string | null
   alert_status: string | null
+}
+
+export type ShapFactor = {
+  feature: string
+  value: number
+  contribution: number
+  direction: string
 }
 
 export async function listAlerts() {
@@ -136,9 +158,12 @@ export async function updateIncidentStatus(id: number, status: string) {
   return data
 }
 
-export function pendingModelLabel(value: number | null | undefined): string {
+export function modelValueLabel(
+  value: number | null | undefined,
+  status?: string | null,
+): string {
   if (value === null || value === undefined) {
-    return 'Not available / Pending ML integration'
+    return status === 'ML_MODEL_UNAVAILABLE' ? 'Model unavailable' : 'PRE-ML mode'
   }
-  return String(value)
+  return value.toFixed(2)
 }

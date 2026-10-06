@@ -32,6 +32,13 @@ class AlertDetail(AlertSummary):
     behaviour_score: float | None = None
     ml_score: float | None = None
     anomaly_score: float | None = None
+    rf_prediction: str | None = None
+    rf_status: str | None = None
+    rf_model_version: str | None = None
+    if_status: str | None = None
+    if_model_version: str | None = None
+    raw_anomaly_score: float | None = None
+    shap_top_factors: list[dict[str, Any]] = Field(default_factory=list)
     base_risk: float | None = None
     final_risk: float | None = None
     risk_level: str | None = None

@@ -119,6 +119,11 @@ def create_incident_for_alert(
         return existing
 
     employee = employee_code_for(db, alert.user_id) or "unknown user"
+    mode = (
+        alert.risk_assessment.calculation_mode
+        if alert.risk_assessment is not None
+        else "risk"
+    )
     title = f"{alert.threat_type.replace('_', ' ').title()} — {employee}"
     incident = Incident(
         incident_code=_next_public_code(db, Incident, "incident_code", "INC"),
@@ -126,7 +131,8 @@ def create_incident_for_alert(
         title=title,
         description=(
             f"System-generated incident from {alert.alert_code}. "
-            f"Primary threat {alert.threat_type} with PRE-ML risk {alert.risk_score} ({alert.severity})."
+            f"Primary threat {alert.threat_type} with {mode} risk "
+            f"{alert.risk_score} ({alert.severity})."
         ),
         threat_type=alert.threat_type,
         severity=alert.severity,
@@ -174,11 +180,16 @@ def apply_alert_policy(
         .one_or_none()
     )
     if existing is not None:
+        existing.risk_score = _risk_display(assessment)
+        existing.severity = level
         incident = existing.incident
         if should_create_incident(level) and incident is None:
             incident = create_incident_for_alert(
                 db, existing, actor_id=actor_id, ip_address=ip_address
             )
+        elif incident is not None:
+            incident.risk_score = existing.risk_score
+            incident.severity = existing.severity
         db.flush()
         return existing, incident
 
@@ -303,6 +314,9 @@ def update_alert_status(
 
 def serialize_alert(db: Session, alert: Alert, *, detail: bool = False) -> dict[str, Any]:
     assessment = alert.risk_assessment
+    event = alert.event
+    prediction = event.ml_prediction
+    anomaly = event.anomaly_result
     flags = _triggered_from_rules(db, alert.event_id)
     payload: dict[str, Any] = {
         "id": alert.id,
@@ -327,6 +341,19 @@ def serialize_alert(db: Session, alert: Alert, *, detail: bool = False) -> dict[
                 "behaviour_score": assessment.behaviour_score if assessment else None,
                 "ml_score": assessment.ml_score if assessment else None,
                 "anomaly_score": assessment.anomaly_score if assessment else None,
+                "rf_prediction": prediction.prediction if prediction else None,
+                "rf_status": prediction.status if prediction else None,
+                "rf_model_version": (
+                    assessment.rf_model_version if assessment else None
+                ),
+                "if_status": anomaly.status if anomaly else None,
+                "if_model_version": (
+                    assessment.if_model_version if assessment else None
+                ),
+                "raw_anomaly_score": (
+                    anomaly.raw_anomaly_score if anomaly else None
+                ),
+                "shap_top_factors": prediction.explanation if prediction else [],
                 "base_risk": assessment.base_risk if assessment else None,
                 "final_risk": assessment.final_risk if assessment else None,
                 "risk_level": assessment.risk_level if assessment else alert.severity,
