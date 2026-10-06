@@ -48,3 +48,6 @@ ml/artifacts/private/
 *.key
 *.p12
 *.pfx
+.pwfile
+.super-pwfile
+.init-pwfile

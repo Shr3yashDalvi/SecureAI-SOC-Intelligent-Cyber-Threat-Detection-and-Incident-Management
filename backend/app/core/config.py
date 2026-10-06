@@ -1,4 +1,5 @@
 from functools import lru_cache
+from urllib.parse import quote_plus
 
 from pydantic import Field
 from pydantic_settings import BaseSettings, SettingsConfigDict
@@ -72,7 +73,8 @@ class Settings(BaseSettings):
         if self.database_url:
             return self.database_url
         return (
-            f"postgresql+psycopg://{self.database_user}:{self.database_password}"
+            "postgresql+psycopg://"
+            f"{quote_plus(self.database_user)}:{quote_plus(self.database_password)}"
             f"@{self.database_host}:{self.database_port}/{self.database_name}"
         )
 
