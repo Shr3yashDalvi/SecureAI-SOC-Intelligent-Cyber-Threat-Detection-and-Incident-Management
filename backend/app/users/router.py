@@ -1,4 +1,4 @@
-from fastapi import APIRouter, Depends, Request, status
+from fastapi import APIRouter, Depends, Query, Request, status
 from sqlalchemy.orm import Session, joinedload
 
 from app.auth.deps import AuthContext, client_ip, require_admin, require_authenticated_user
@@ -18,6 +18,7 @@ def _to_public(user: User) -> UserPublic:
 
 @router.get("", response_model=list[UserPublic])
 def list_users(
+    limit: int = Query(default=200, ge=1, le=500),
     db: Session = Depends(get_db),
     _auth: AuthContext = Depends(require_admin),
 ) -> list[UserPublic]:
@@ -25,6 +26,7 @@ def list_users(
         db.query(User)
         .options(joinedload(User.roles).joinedload(UserRole.role))
         .order_by(User.id.asc())
+        .limit(limit)
         .all()
     )
     return [_to_public(user) for user in users]

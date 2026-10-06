@@ -125,46 +125,50 @@ def _upsert_risk(
 def process_security_event(db: Session, event_id: int) -> PipelineResult:
     """Idempotent pipeline with explicit PRE-ML fallback if either model is unavailable."""
     event = db.query(SecurityEvent).filter(SecurityEvent.id == event_id).one()
-    features = compute_features_for_event(db, event)
-    snapshot = _upsert_snapshot(db, event=event, features=features)
-    rules = evaluate_rules(db, features=features, reference_event=event, settings=get_settings())
-    _replace_rule_results(db, event=event, evaluation=rules)
-    behaviour = score_behaviour(db, user_id=event.user_id, features=features)
-    registry = get_model_registry()
-    inference = run_ml_inference(features, registry=registry)
-    persist_inference(
-        db,
-        event_id=event.id,
-        inference=inference,
-        registry=registry,
-    )
-    if inference.full_available:
-        assert inference.random_forest.ml_score is not None
-        assert inference.isolation_forest.normalized_anomaly_risk is not None
-        risk = calculate_full_risk(
-            ml_score=inference.random_forest.ml_score,
-            anomaly_score=inference.isolation_forest.normalized_anomaly_risk,
-            rule_score=rules.rule_score,
-            behaviour_score=behaviour.behaviour_score,
-            triggered_threats=rules.triggered_threats,
-            settings=get_settings(),
+    try:
+        features = compute_features_for_event(db, event)
+        snapshot = _upsert_snapshot(db, event=event, features=features)
+        rules = evaluate_rules(db, features=features, reference_event=event, settings=get_settings())
+        _replace_rule_results(db, event=event, evaluation=rules)
+        behaviour = score_behaviour(db, user_id=event.user_id, features=features)
+        registry = get_model_registry()
+        inference = run_ml_inference(features, registry=registry)
+        persist_inference(
+            db,
+            event_id=event.id,
+            inference=inference,
+            registry=registry,
         )
-    else:
-        risk = calculate_pre_ml_risk(
-            rule_score=rules.rule_score,
-            behaviour_score=behaviour.behaviour_score,
-            triggered_threats=rules.triggered_threats,
-            settings=get_settings(),
+        if inference.full_available:
+            assert inference.random_forest.ml_score is not None
+            assert inference.isolation_forest.normalized_anomaly_risk is not None
+            risk = calculate_full_risk(
+                ml_score=inference.random_forest.ml_score,
+                anomaly_score=inference.isolation_forest.normalized_anomaly_risk,
+                rule_score=rules.rule_score,
+                behaviour_score=behaviour.behaviour_score,
+                triggered_threats=rules.triggered_threats,
+                settings=get_settings(),
+            )
+        else:
+            risk = calculate_pre_ml_risk(
+                rule_score=rules.rule_score,
+                behaviour_score=behaviour.behaviour_score,
+                triggered_threats=rules.triggered_threats,
+                settings=get_settings(),
+            )
+        assessment = _upsert_risk(
+            db,
+            event=event,
+            risk=risk,
+            rf_model_version=inference.random_forest.model_version,
+            if_model_version=inference.isolation_forest.model_version,
         )
-    assessment = _upsert_risk(
-        db,
-        event=event,
-        risk=risk,
-        rf_model_version=inference.random_forest.model_version,
-        if_model_version=inference.isolation_forest.model_version,
-    )
-    alert, incident = apply_alert_policy(db, assessment)
-    db.commit()
+        alert, incident = apply_alert_policy(db, assessment)
+        db.commit()
+    except Exception:
+        db.rollback()
+        raise
     db.refresh(snapshot)
     db.refresh(assessment)
     if alert is not None:

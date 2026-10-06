@@ -10,6 +10,9 @@ settings = get_settings()
 engine = create_engine(
     settings.sqlalchemy_database_uri,
     pool_pre_ping=True,
+    pool_size=5,
+    max_overflow=10,
+    pool_recycle=1800,
 )
 
 SessionLocal = sessionmaker(
@@ -25,5 +28,8 @@ def get_db() -> Generator[Session, None, None]:
     db = SessionLocal()
     try:
         yield db
+    except Exception:
+        db.rollback()
+        raise
     finally:
         db.close()

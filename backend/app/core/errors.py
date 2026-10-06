@@ -3,6 +3,7 @@ from typing import Any
 from fastapi import FastAPI, Request
 from fastapi.exceptions import RequestValidationError
 from fastapi.responses import JSONResponse
+from sqlalchemy.exc import OperationalError, SQLAlchemyError
 from starlette.exceptions import HTTPException as StarletteHTTPException
 
 from app.core.logging import get_logger
@@ -54,6 +55,28 @@ def register_exception_handlers(app: FastAPI) -> None:
                 "VALIDATION_ERROR",
                 "Request validation failed.",
                 details=details,
+            ),
+        )
+
+    @app.exception_handler(SQLAlchemyError)
+    async def sqlalchemy_exception_handler(
+        _request: Request,
+        exc: SQLAlchemyError,
+    ) -> JSONResponse:
+        logger.exception("Database error: %s", type(exc).__name__)
+        if isinstance(exc, OperationalError):
+            return JSONResponse(
+                status_code=503,
+                content=error_body(
+                    "DATABASE_UNAVAILABLE",
+                    "A temporary service error occurred.",
+                ),
+            )
+        return JSONResponse(
+            status_code=500,
+            content=error_body(
+                "INTERNAL_ERROR",
+                "An unexpected server error occurred.",
             ),
         )
 

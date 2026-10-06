@@ -34,7 +34,7 @@ def create_app() -> FastAPI:
     settings = get_settings()
     application = FastAPI(
         title=settings.app_name,
-        version="0.9.0",
+        version="0.11.0",
         lifespan=lifespan,
     )
 
