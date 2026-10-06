@@ -7,6 +7,7 @@ from app.api.router import api_router
 from app.core.config import get_settings
 from app.core.errors import register_exception_handlers
 from app.core.logging import configure_logging, get_logger
+from app.ml.registry import get_model_registry
 
 # Import models so Alembic and metadata stay complete when the app starts.
 import app.database.models  # noqa: F401
@@ -18,6 +19,13 @@ async def lifespan(_app: FastAPI):
     logger = get_logger("app.main")
     settings = get_settings()
     logger.info("Starting %s (%s)", settings.app_name, settings.app_env)
+    model_status = get_model_registry().status()
+    logger.info(
+        "ML registry: RF=%s IF=%s mode=%s",
+        model_status["random_forest"]["status"],
+        model_status["isolation_forest"]["status"],
+        model_status["calculation_mode"],
+    )
     yield
     logger.info("Shutting down %s", settings.app_name)
 
@@ -26,7 +34,7 @@ def create_app() -> FastAPI:
     settings = get_settings()
     application = FastAPI(
         title=settings.app_name,
-        version="0.8.0",
+        version="0.9.0",
         lifespan=lifespan,
     )
 

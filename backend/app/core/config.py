@@ -42,6 +42,7 @@ class Settings(BaseSettings):
     account_lock_threshold: int = Field(default=5, alias="ACCOUNT_LOCK_THRESHOLD")
     account_lock_duration_minutes: int = Field(default=15, alias="ACCOUNT_LOCK_DURATION_MINUTES")
     demo_storage_dir: str = Field(default="demo_storage", alias="DEMO_STORAGE_DIR")
+    ml_artifacts_dir: str | None = Field(default=None, alias="ML_ARTIFACTS_DIR")
 
     # Phase 6 / 7 detection and PRE-ML risk
     brute_force_threshold_5_min: int = Field(default=10, alias="BRUTE_FORCE_THRESHOLD_5_MIN")
@@ -55,6 +56,8 @@ class Settings(BaseSettings):
     rule_contrib_mass_download: int = Field(default=30, alias="RULE_CONTRIB_MASS_DOWNLOAD")
     rule_contrib_exfiltration: int = Field(default=25, alias="RULE_CONTRIB_EXFILTRATION")
     rule_contrib_account_takeover: int = Field(default=50, alias="RULE_CONTRIB_ACCOUNT_TAKEOVER")
+    risk_weight_ml: float = Field(default=0.35, alias="RISK_WEIGHT_ML")
+    risk_weight_anomaly: float = Field(default=0.25, alias="RISK_WEIGHT_ANOMALY")
     risk_weight_rules: float = Field(default=0.25, alias="RISK_WEIGHT_RULES")
     risk_weight_behaviour: float = Field(default=0.15, alias="RISK_WEIGHT_BEHAVIOUR")
     risk_floor_suspicious_login: int = Field(default=55, alias="RISK_FLOOR_SUSPICIOUS_LOGIN")
