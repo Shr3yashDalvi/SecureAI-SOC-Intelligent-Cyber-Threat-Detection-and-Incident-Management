@@ -1,0 +1,49 @@
+{
+  "created_at": "2026-10-06T08:35:16.064696+00:00",
+  "dataset_sha256": "49d514b9f01463ef23fd39ad07b5fc443f9782bf78c3904c98a3475632942ea4",
+  "dataset_version": "secureai-appsec-v1",
+  "employee_overlap": 0,
+  "evaluation_summary": {
+    "attack_test_mean_risk": 81.39521257296336,
+    "normal_test_mean_risk": 29.96042454607605,
+    "test_anomaly_count": 520,
+    "test_risk_max": 100.0,
+    "test_risk_min": 0.0
+  },
+  "feature_order": [
+    "failed_logins_5_min",
+    "failed_logins_30_min",
+    "login_hour",
+    "is_off_hours",
+    "is_known_device",
+    "is_new_location",
+    "downloads_10_min",
+    "sensitive_downloads_10_min",
+    "admin_access_attempt",
+    "restricted_access_attempt",
+    "requests_5_min",
+    "bytes_transferred",
+    "downloads_8h",
+    "sensitive_downloads_8h"
+  ],
+  "hyperparameters": {
+    "contamination": 0.05,
+    "n_estimators": 200,
+    "n_jobs": -1
+  },
+  "model_type": "IsolationForest",
+  "model_version": "secureai-if-v1",
+  "normalization": {
+    "clip_max": 100.0,
+    "clip_min": 0.0,
+    "fitted_on": "normal_training_rows_only",
+    "inverted_p01": -0.19386335315465864,
+    "inverted_p99": 0.06345952723955459,
+    "method": "robust_minmax_inverted_decision_function"
+  },
+  "random_state": 104,
+  "scikit_learn_version": "1.9.1",
+  "training_data": "NORMAL ONLY",
+  "training_employee_count": 90,
+  "training_row_count": 1620
+}
