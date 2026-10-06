@@ -1,6 +1,7 @@
 # Official Account Takeover Demonstration Scenario
 
-**Status:** Phases 5–8 pipeline implemented and test-validated through PRE-ML risk, alert, and incident. ML models are not implemented yet.
+**Status:** Phase 9 FULL ML pipeline implemented and test-validated through
+prediction, anomaly detection, SHAP, risk, alert, and incident.
 
 ---
 
@@ -46,7 +47,9 @@ POSSIBLE_DATA_EXFILTRATION
 ↓
 POSSIBLE_ACCOUNT_TAKEOVER
 ↓
-PRE-ML Risk = 100
+Random Forest + Isolation Forest + SHAP
+↓
+FULL Risk + existing risk floor
 ↓
 CRITICAL
 ↓
@@ -57,14 +60,17 @@ Incident Created
 Analyst Investigation
 ```
 
-Validated Phase 8 outcomes:
+Validated Phase 9 outcomes:
 
 - exactly **1 alert** and **1 incident**
 - repeated processing reuses the same alert and incident
 - primary threat `POSSIBLE_ACCOUNT_TAKEOVER`
 - supporting threats retained
-- `ml_score` / `anomaly_score` = NULL (not implemented)
-- Random Forest / Isolation Forest / SHAP / full research risk: **NOT IMPLEMENTED**
+- Random Forest prediction, ML Attack Score, Isolation Forest raw/normalized
+  anomaly result, and SHAP factors are persisted
+- calculation mode is `FULL` when both artifacts are available
+- the authoritative Phase 7 takeover risk floor remains active
+- unavailable artifacts produce explicit `PRE_ML` fallback, not zero scores
 - WebSockets: **DEFERRED**
 - Full SOC dashboard: **NOT IMPLEMENTED**
 

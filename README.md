@@ -1,10 +1,13 @@
 # SecureAI SOC: Intelligent Cyber Threat Detection and Incident Management
 
-**Current Development Status: Phase 8 — Alerts and Incident Management (COMPLETE / TEST VALIDATED)**
+**Current Development Status: Phase 9 — Production ML Integration (COMPLETE / TEST VALIDATED)**
 
 SecureAI SOC is a final-year Information Technology project. It is a prototype security operations system that collects application security events from a demo company portal, analyses them with rules, machine learning, anomaly detection and user-behaviour analysis, calculates a risk score, and manages alerts and incidents.
 
-Phases 0–7 are complete. Phase 8 adds HIGH/CRITICAL alerts, CRITICAL incidents, and a functional analyst investigation workflow. Random Forest, Isolation Forest, SHAP, the full research risk formula, and the final SOC dashboard are **not** implemented yet.
+Phases 0–8 are complete. Phase 9 adds a versioned Random Forest, normal-only
+Isolation Forest, SHAP explanations, FULL hybrid risk, PRE_ML fallback, protected
+ML APIs, and ML evidence in alert/incident detail pages. The final analytics
+dashboard, WebSockets, and Agentic AI are **not** implemented.
 
 ```text
 Academic Project Team:
@@ -41,17 +44,23 @@ Version 1 monitors authentication, access-control and file-activity events from 
 
 ## Current project phase
 
-**Phase 8 — Alerts + Incident Management**
+**Phase 9 — Production ML Integration**
 
 Status: **COMPLETE / TEST VALIDATED**
 
-Implemented: PRE-ML risk → alert policy → incident cases, analyst notes/actions, Phase 1 incident state machine, `/soc/alerts` and `/soc/incidents` pages.
+Implemented: SecureAI dataset pipeline → Random Forest + Isolation Forest →
+SHAP → FULL hybrid risk and existing floors → existing alert/incident workflow.
+Unavailable models use explicit PRE_ML fallback, never an invented zero score.
 
-Not yet implemented: Random Forest, Isolation Forest, SHAP, full research risk formula, WebSockets, full SOC dashboard.
+Primary training data is the employee-isolated SecureAI Application-Security
+Dataset. CMU CERT r4.2 is documented only as future external behavioural
+validation.
+
+Not yet implemented: Agentic AI, WebSockets, full SOC analytics dashboard.
 
 Infrastructure: Live PostgreSQL / Alembic remain **PENDING VERIFICATION** (local `secureai` credentials are not authenticating).
 
-See `PROJECT_STATUS.md` and `docs/phase-0/` … `docs/phase-8/`.
+See `PROJECT_STATUS.md` and `docs/phase-0/` … `docs/phase-9/`.
 
 ## Local startup
 
@@ -129,35 +138,32 @@ There is **no Spring Boot** and **no Java** backend.
 
 ## Academic team
 
-| Member | Presentation area |
-| --- | --- |
-| **Shreyash** | Machine learning, data preparation, Random Forest, Isolation Forest, SHAP |
-| **Avdhoot** | Authentication, JWT, RBAC, account protection, security rules |
-| **Arya** | FastAPI, PostgreSQL, event pipeline, risk, alerts, incidents, reports |
-| **Ananya** | React portal, SOC dashboard, charts, reports, API client |
+The academic team has four members. All implementation is maintained by the
+sole developer in this single repository; this documentation does not divide
+implementation work into teammate handoffs.
 
-All implementation lives in this single repository and is maintained as one codebase.
-
-## Planned development phases
+## Development phases
 
 | Phase | Focus |
 | --- | --- |
 | **0** | Scope freeze and repository foundation |
 | **1** | Detailed requirements and system design |
-| **2 (current)** | Project foundation and database setup |
+| **2** | Project foundation and database setup |
 | **3** | Authentication, JWT and RBAC |
-| Later | Events, detection, ML, SOC UI, tests, Docker hardening |
+| **4–8** | Portal, correlation, rules, behaviour/risk, alerts/incidents |
+| **9 (current)** | Random Forest, Isolation Forest, SHAP, FULL risk |
 
 ## Repository structure
 
 ```text
 ├── .cursor/rules/
-├── backend/           FastAPI foundation (Phase 2)
-├── frontend/          React foundation (Phase 2)
-├── ml/                Models and notebooks (later)
+├── backend/           FastAPI application and online ML runtime
+├── frontend/          React portal and SOC workflow
+├── ml/                Dataset generation, training and versioned artifacts
 ├── docs/phase-0/      Scope freeze
 ├── docs/phase-1/      Detailed design
 ├── docs/phase-2/      Foundation setup notes
+├── docs/phase-9/      ML architecture, evaluation and checklist
 ├── scripts/
 ├── tests/
 ├── compose.yaml
@@ -174,3 +180,6 @@ All implementation lives in this single repository and is maintained as one code
 - `docs/phase-2/database-setup.md`
 - `docs/phase-2/development-environment.md`
 - `docs/phase-2/phase-2-checklist.md`
+- `docs/phase-9/01-dataset-strategy.md`
+- `docs/phase-9/08-phase-9-testing.md`
+- `docs/phase-9/09-phase-9-checklist.md`
