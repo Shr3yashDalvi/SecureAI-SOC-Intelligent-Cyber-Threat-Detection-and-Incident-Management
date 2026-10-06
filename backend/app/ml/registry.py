@@ -115,6 +115,15 @@ class ModelRegistry:
         return self._shap_explainer
 
     def status(self) -> dict[str, Any]:
+        rf_hyperparameters = (
+            self.rf_metadata.get("hyperparameters", {}) if self.rf_metadata else {}
+        )
+        if_hyperparameters = (
+            self.if_metadata.get("hyperparameters", {}) if self.if_metadata else {}
+        )
+        normalization = (
+            self.if_metadata.get("normalization", {}) if self.if_metadata else {}
+        )
         return {
             "calculation_mode": "FULL" if self.full_ready else "PRE_ML",
             "random_forest": {
@@ -124,6 +133,13 @@ class ModelRegistry:
                     if self.rf_metadata
                     else None
                 ),
+                "model_type": (
+                    self.rf_metadata.get("model_type") if self.rf_metadata else None
+                ),
+                "feature_count": len(self.rf_metadata.get("feature_order", []))
+                if self.rf_metadata
+                else None,
+                "trees": rf_hyperparameters.get("n_estimators"),
                 "error": self.rf_error,
             },
             "isolation_forest": {
@@ -135,9 +151,16 @@ class ModelRegistry:
                     if self.if_metadata
                     else None
                 ),
+                "model_type": (
+                    self.if_metadata.get("model_type") if self.if_metadata else None
+                ),
+                "feature_count": len(self.if_metadata.get("feature_order", []))
+                if self.if_metadata
+                else None,
+                "trees": if_hyperparameters.get("n_estimators"),
+                "normalization": normalization.get("method"),
                 "error": self.if_error,
             },
-            "artifact_dir": str(self.artifact_dir),
         }
 
 
