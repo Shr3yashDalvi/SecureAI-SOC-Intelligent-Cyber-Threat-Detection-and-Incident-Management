@@ -1,13 +1,13 @@
 # SecureAI SOC: Intelligent Cyber Threat Detection and Incident Management
 
-**Current Development Status: Phase 9 — Production ML Integration (COMPLETE / TEST VALIDATED)**
+**Current Development Status: Phase 10 — Final SOC Dashboard & Analytics (COMPLETE / TEST VALIDATED)**
 
 SecureAI SOC is a final-year Information Technology project. It is a prototype security operations system that collects application security events from a demo company portal, analyses them with rules, machine learning, anomaly detection and user-behaviour analysis, calculates a risk score, and manages alerts and incidents.
 
-Phases 0–8 are complete. Phase 9 adds a versioned Random Forest, normal-only
-Isolation Forest, SHAP explanations, FULL hybrid risk, PRE_ML fallback, protected
-ML APIs, and ML evidence in alert/incident detail pages. The final analytics
-dashboard, WebSockets, and Agentic AI are **not** implemented.
+Phases 0–9 are complete. Phase 10 adds role-based light/dark workspaces, a SOC
+command center, admin and auditor consoles, and Recharts analytics over real
+API aggregations. WebSockets, Agentic AI, and production deployment are **not**
+implemented.
 
 ```text
 Academic Project Team:
@@ -44,23 +44,19 @@ Version 1 monitors authentication, access-control and file-activity events from 
 
 ## Current project phase
 
-**Phase 9 — Production ML Integration**
+**Phase 10 — Final SOC Dashboard & Analytics**
 
 Status: **COMPLETE / TEST VALIDATED**
 
-Implemented: SecureAI dataset pipeline → Random Forest + Isolation Forest →
-SHAP → FULL hybrid risk and existing floors → existing alert/incident workflow.
-Unavailable models use explicit PRE_ML fallback, never an invented zero score.
+Implemented: role-based themes, employee workspace, SOC overview, alert/incident
+polish, ML model page, admin control center, auditor console, and
+`GET /api/v1/dashboard/overview`.
 
-Primary training data is the employee-isolated SecureAI Application-Security
-Dataset. CMU CERT r4.2 is documented only as future external behavioural
-validation.
-
-Not yet implemented: Agentic AI, WebSockets, full SOC analytics dashboard.
+Not yet implemented: Agentic AI, WebSockets, production deployment. Premium UI was not used. ML models and the risk formula are unchanged.
 
 Infrastructure: Live PostgreSQL / Alembic remain **PENDING VERIFICATION** (local `secureai` credentials are not authenticating).
 
-See `PROJECT_STATUS.md` and `docs/phase-0/` … `docs/phase-9/`.
+See `PROJECT_STATUS.md` and `docs/phase-0/` … `docs/phase-10/`.
 
 ## Local startup
 
@@ -151,7 +147,8 @@ implementation work into teammate handoffs.
 | **2** | Project foundation and database setup |
 | **3** | Authentication, JWT and RBAC |
 | **4–8** | Portal, correlation, rules, behaviour/risk, alerts/incidents |
-| **9 (current)** | Random Forest, Isolation Forest, SHAP, FULL risk |
+| **9** | Random Forest, Isolation Forest, SHAP, FULL risk |
+| **10 (current)** | Final SOC frontend, dashboard and analytics |
 
 ## Repository structure
 
@@ -164,6 +161,7 @@ implementation work into teammate handoffs.
 ├── docs/phase-1/      Detailed design
 ├── docs/phase-2/      Foundation setup notes
 ├── docs/phase-9/      ML architecture, evaluation and checklist
+├── docs/phase-10/     Role themes, dashboard and UI checklist
 ├── scripts/
 ├── tests/
 ├── compose.yaml
@@ -182,4 +180,6 @@ implementation work into teammate handoffs.
 - `docs/phase-2/phase-2-checklist.md`
 - `docs/phase-9/01-dataset-strategy.md`
 - `docs/phase-9/08-phase-9-testing.md`
-- `docs/phase-9/09-phase-9-checklist.md`
+- `docs/phase-10/01-design-system.md`
+- `docs/phase-10/03-soc-dashboard.md`
+- `docs/phase-10/08-phase-10-checklist.md`

@@ -72,7 +72,7 @@ Validated Phase 9 outcomes:
 - the authoritative Phase 7 takeover risk floor remains active
 - unavailable artifacts produce explicit `PRE_ML` fallback, not zero scores
 - WebSockets: **DEFERRED**
-- Full SOC dashboard: **NOT IMPLEMENTED**
+- SOC dashboard: Phase 10 implemented (`GET /api/v1/dashboard/overview`, API snapshot with manual refresh)
 
 `security_events.occurred_at` must be able to store `03:00` even if the presentation runs in daytime.
 Clients must not arbitrarily spoof timestamps in normal mode.

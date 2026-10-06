@@ -1,15 +1,13 @@
 # Project Status
 
-Current Phase: Phase 9 — Production Machine Learning Integration
+Current Phase: Phase 10 — Final SOC Frontend, Dashboard & Analytics
 Status: COMPLETE / TEST VALIDATED
 
-## Phase 9 summary
+## Phase 10 summary
 
-The Phase 5 application-security feature contract now feeds a versioned Random
-Forest classifier, normal-only Isolation Forest, SHAP explanation service, and
-FULL hybrid risk. Missing models produce an explicit unavailable state and
-PRE_ML fallback. Existing Phase 7 floors and Phase 8 alert/incident policy are
-unchanged.
+Role-based light employee and dark SOC/Admin/Auditor workspaces, compact
+dashboard aggregation, and polished alert/incident/ML visualizations are
+implemented. The detection, risk, and incident engines are unchanged.
 
 ```text
 Database integration: PENDING VERIFICATION
@@ -17,41 +15,20 @@ Live PostgreSQL: PENDING
 Alembic 0006 Live Apply: PENDING VERIFICATION
 ```
 
-Reason: local `secureai` PostgreSQL password authentication still fails.
-Automated tests validate the pipeline with the project's SQLite test configuration.
-
-### Implemented pipeline
-
-```text
-Security Events
-→ Correlation
-→ Feature Engineering
-→ Deterministic Rules
-→ Behaviour Analysis
-→ Random Forest + Isolation Forest
-→ SHAP
-→ FULL Hybrid Risk + Risk Floor
-→ Alert
-→ Incident
-→ Analyst Investigation
-```
-
-Primary data is the controlled synthetic SecureAI Application-Security Dataset:
-5,040 supervised rows, 90 training employees, 30 test employees, and zero
-employee overlap. Perfect Random Forest metrics on these deliberately distinct
-patterns are integration evidence, not a claim of real-world generalization.
+Security activity feed: API snapshot with manual refresh. WebSockets remain
+deferred. Premium UI was not used. ML models and the risk formula are unchanged.
 
 ### Explicitly not implemented yet
 
 - Agentic AI / LLM incident investigator
 - WebSocket live notifications
-- complete SOC analytics dashboard
+- production deployment
+- premium UI kits
 
 ## Next Phase
 
-Phase 10 — Final SOC Dashboard & Analytics.
+Phase 11 — Full system integration, live PostgreSQL, and hardening.
 
-Agentic AI remains future scope and is not part of Phase 10 unless separately
-approved.
+Agentic AI remains future scope.
 
 Update this file at the end of each future phase.
