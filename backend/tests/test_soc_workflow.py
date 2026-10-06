@@ -375,8 +375,12 @@ def test_account_takeover_creates_single_alert_incident(
         assert first.incident is not None
         assert first.alert.threat_type == POSSIBLE_ACCOUNT_TAKEOVER
         assert first.risk.risk_level == "CRITICAL"
-        assert first.risk.ml_score is None
-        assert first.risk.anomaly_score is None
+        assert first.risk.ml_score is not None
+        assert 0 <= first.risk.ml_score <= 100
+        assert first.risk.anomaly_score is not None
+        assert 0 <= first.risk.anomaly_score <= 100
+        assert first.risk.calculation_mode == "FULL"
+        assert first.random_forest.explanation
         assert db.query(Alert).count() == 1
         assert db.query(Incident).count() == 1
         assert second.alert is not None and second.alert.id == first.alert.id

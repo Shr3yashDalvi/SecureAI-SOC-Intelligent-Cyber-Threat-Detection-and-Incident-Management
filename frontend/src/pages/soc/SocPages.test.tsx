@@ -97,7 +97,7 @@ describe('SOC pages', () => {
     expect(await screen.findByText(/unable to load alerts/i)).toBeInTheDocument()
   })
 
-  it('renders alert detail with PRE_ML null scores and acknowledge', async () => {
+  it('renders alert detail with PRE_ML fallback and acknowledge', async () => {
     vi.mocked(socApi.getAlert).mockResolvedValue({
       id: 1,
       alert_code: 'ALT-0001',
@@ -115,6 +115,13 @@ describe('SOC pages', () => {
       behaviour_score: 100,
       ml_score: null,
       anomaly_score: null,
+      rf_prediction: null,
+      rf_status: 'ML_MODEL_UNAVAILABLE',
+      rf_model_version: null,
+      if_status: 'ML_MODEL_UNAVAILABLE',
+      if_model_version: null,
+      raw_anomaly_score: null,
+      shap_top_factors: [],
       base_risk: 100,
       final_risk: 100,
       risk_level: 'CRITICAL',
@@ -140,6 +147,13 @@ describe('SOC pages', () => {
       behaviour_score: 100,
       ml_score: null,
       anomaly_score: null,
+      rf_prediction: null,
+      rf_status: 'ML_MODEL_UNAVAILABLE',
+      rf_model_version: null,
+      if_status: 'ML_MODEL_UNAVAILABLE',
+      if_model_version: null,
+      raw_anomaly_score: null,
+      shap_top_factors: [],
       base_risk: 100,
       final_risk: 100,
       risk_level: 'CRITICAL',
@@ -157,7 +171,7 @@ describe('SOC pages', () => {
     )
 
     expect(await screen.findByText('ALT-0001')).toBeInTheDocument()
-    expect(screen.getAllByText(/not available \/ pending ml integration/i).length).toBeGreaterThanOrEqual(2)
+    expect(screen.getAllByText(/model unavailable/i).length).toBeGreaterThanOrEqual(2)
     expect(screen.getByText(/calculation mode: pre_ml/i)).toBeInTheDocument()
     await userEvent.click(screen.getByRole('button', { name: /acknowledge alert/i }))
     await waitFor(() => expect(socApi.acknowledgeAlert).toHaveBeenCalledWith(1))
@@ -198,11 +212,26 @@ describe('SOC pages', () => {
       created_at: new Date().toISOString(),
       employee_code: 'EMP-104',
       description: 'System generated',
-      calculation_mode: 'PRE_ML',
+      calculation_mode: 'FULL',
       rule_score: 100,
       behaviour_score: 100,
-      ml_score: null,
-      anomaly_score: null,
+      ml_score: 98.5,
+      anomaly_score: 92.25,
+      rf_prediction: 'ATTACK',
+      rf_status: 'OK',
+      rf_model_version: 'secureai-rf-v1',
+      if_status: 'OK',
+      if_model_version: 'secureai-if-v1',
+      raw_anomaly_score: -0.2,
+      shap_top_factors: [
+        {
+          feature: 'failed_logins_5_min',
+          value: 18,
+          contribution: 0.31,
+          direction: 'increases_attack_prediction',
+        },
+      ],
+      base_risk: 98.1,
       final_risk: 100,
       risk_level: 'CRITICAL',
       supporting_threats: ['BRUTE_FORCE'],
@@ -229,7 +258,9 @@ describe('SOC pages', () => {
     )
     expect(await screen.findByText('Possible Account Takeover — EMP-104')).toBeInTheDocument()
     expect(screen.getByText(/LOGIN_FAILED/)).toBeInTheDocument()
-    expect(screen.getAllByText(/not available \/ pending ml integration/i).length).toBeGreaterThanOrEqual(2)
+    expect(screen.getByText(/ML Attack Score: 98.50/i)).toBeInTheDocument()
+    expect(screen.getByText(/Anomaly Risk: 92.25/i)).toBeInTheDocument()
+    expect(screen.getByText(/failed_logins_5_min/i)).toBeInTheDocument()
     await userEvent.type(screen.getByLabelText(/investigation note/i), 'Investigating EMP-104 takeover sequence.')
     await userEvent.click(screen.getByRole('button', { name: /add note/i }))
     await waitFor(() => expect(socApi.addIncidentNote).toHaveBeenCalled())

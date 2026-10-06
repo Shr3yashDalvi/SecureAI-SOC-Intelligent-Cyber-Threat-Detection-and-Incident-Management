@@ -22,6 +22,8 @@ from app.database.models import (
     BehaviourProfile,
     EventFeatureSnapshot,
     Incident,
+    AnomalyResult,
+    MLPrediction,
     RiskAssessment,
     RuleResult,
     SecurityEvent,
@@ -333,11 +335,18 @@ def test_account_takeover_integration(auth_client: tuple[TestClient, sessionmake
         assert result.rules.rule_score <= 100
         assert result.risk.final_risk >= 91
         assert result.risk.risk_level == "CRITICAL"
-        assert result.risk.ml_score is None
-        assert result.risk.anomaly_score is None
-        assert result.risk.calculation_mode == "PRE_ML"
+        assert result.risk.ml_score is not None
+        assert 0 <= result.risk.ml_score <= 100
+        assert result.risk.anomaly_score is not None
+        assert 0 <= result.risk.anomaly_score <= 100
+        assert result.risk.calculation_mode == "FULL"
+        assert result.random_forest.status == "OK"
+        assert result.random_forest.explanation
+        assert result.isolation_forest.status == "OK"
         assert db.query(Alert).count() == 1
         assert db.query(Incident).count() == 1
+        assert db.query(MLPrediction).count() == 1
+        assert db.query(AnomalyResult).count() == 1
         assert result.alert is not None
         assert result.incident is not None
         assert result.alert.threat_type == POSSIBLE_ACCOUNT_TAKEOVER
@@ -346,6 +355,8 @@ def test_account_takeover_integration(auth_client: tuple[TestClient, sessionmake
         second = process_security_event(db, anchor.id)
         assert db.query(Alert).count() == 1
         assert db.query(Incident).count() == 1
+        assert db.query(MLPrediction).count() == 1
+        assert db.query(AnomalyResult).count() == 1
         assert second.alert is not None and second.alert.id == result.alert.id
         assert second.incident is not None and second.incident.id == result.incident.id
 
@@ -355,6 +366,15 @@ def test_account_takeover_integration(auth_client: tuple[TestClient, sessionmake
         test_account_takeover_integration.base_risk = result.risk.base_risk  # type: ignore[attr-defined]
         test_account_takeover_integration.final_risk = result.risk.final_risk  # type: ignore[attr-defined]
         test_account_takeover_integration.floor = result.risk.risk_floor_reason  # type: ignore[attr-defined]
+        test_account_takeover_integration.ml_score = result.risk.ml_score  # type: ignore[attr-defined]
+        test_account_takeover_integration.anomaly_score = result.risk.anomaly_score  # type: ignore[attr-defined]
+        test_account_takeover_integration.raw_anomaly_score = result.isolation_forest.raw_anomaly_score  # type: ignore[attr-defined]
+        test_account_takeover_integration.threats = [  # type: ignore[attr-defined]
+            name for name, triggered in threats.items() if triggered
+        ]
+        test_account_takeover_integration.shap_factors = [  # type: ignore[attr-defined]
+            factor.feature for factor in result.random_forest.explanation
+        ]
 
 
 def test_low_and_slow_integration(auth_client: tuple[TestClient, sessionmaker]) -> None:
@@ -399,6 +419,15 @@ def test_low_and_slow_integration(auth_client: tuple[TestClient, sessionmaker]) 
         assert result.rules.triggered_threats[MASS_DOWNLOAD] is False
         assert result.features.downloads_8h >= 100
         assert result.behaviour.behaviour_score > 10
+        assert result.random_forest.status == "OK"
+        assert result.random_forest.ml_score is not None
+        assert 0 <= result.random_forest.ml_score <= 100
+        assert result.isolation_forest.status == "OK"
+        assert result.isolation_forest.raw_anomaly_score is not None
+        assert result.isolation_forest.normalized_anomaly_risk is not None
+        assert 0 <= result.isolation_forest.normalized_anomaly_risk <= 100
+        assert result.risk.calculation_mode == "FULL"
+        assert 0 <= result.risk.final_risk <= 100
 
         normal_login = datetime(2026, 9, 8, 10, 0, tzinfo=IST).astimezone(UTC)
         _evt(
@@ -427,3 +456,7 @@ def test_low_and_slow_integration(auth_client: tuple[TestClient, sessionmaker]) 
         test_low_and_slow_integration.max_10 = result.features.downloads_10_min  # type: ignore[attr-defined]
         test_low_and_slow_integration.behaviour = result.behaviour.behaviour_score  # type: ignore[attr-defined]
         test_low_and_slow_integration.normal_behaviour = normal.behaviour.behaviour_score  # type: ignore[attr-defined]
+        test_low_and_slow_integration.ml_score = result.risk.ml_score  # type: ignore[attr-defined]
+        test_low_and_slow_integration.anomaly_score = result.risk.anomaly_score  # type: ignore[attr-defined]
+        test_low_and_slow_integration.final_risk = result.risk.final_risk  # type: ignore[attr-defined]
+        test_low_and_slow_integration.risk_level = result.risk.risk_level  # type: ignore[attr-defined]
