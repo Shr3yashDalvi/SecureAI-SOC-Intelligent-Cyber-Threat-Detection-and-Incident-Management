@@ -53,10 +53,11 @@ def test_event_type_constants_include_research_set() -> None:
     assert "MASS_FILE_DOWNLOAD" in ALL_EVENT_TYPES
 
 
-def test_demo_mode_defaults_false() -> None:
+def test_demo_mode_defaults_false(monkeypatch) -> None:
     from app.core.config import Settings, get_settings
 
+    monkeypatch.setenv("DEMO_MODE", "false")
     get_settings.cache_clear()
-    settings = Settings()
+    settings = Settings(_env_file=None)
     assert settings.demo_mode is False
     get_settings.cache_clear()

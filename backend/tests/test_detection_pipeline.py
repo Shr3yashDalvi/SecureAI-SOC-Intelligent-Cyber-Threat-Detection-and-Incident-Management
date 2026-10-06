@@ -460,3 +460,13 @@ def test_low_and_slow_integration(auth_client: tuple[TestClient, sessionmaker]) 
         test_low_and_slow_integration.anomaly_score = result.risk.anomaly_score  # type: ignore[attr-defined]
         test_low_and_slow_integration.final_risk = result.risk.final_risk  # type: ignore[attr-defined]
         test_low_and_slow_integration.risk_level = result.risk.risk_level  # type: ignore[attr-defined]
+        print(
+            "[phase11-low-and-slow-sqlite]"
+            f" downloads={total}"
+            f" max_10min={result.features.downloads_10_min}"
+            f" ml={result.risk.ml_score}"
+            f" anomaly={result.risk.anomaly_score}"
+            f" behaviour={result.behaviour.behaviour_score}"
+            f" final={result.risk.final_risk}"
+            f" level={result.risk.risk_level}"
+        )
