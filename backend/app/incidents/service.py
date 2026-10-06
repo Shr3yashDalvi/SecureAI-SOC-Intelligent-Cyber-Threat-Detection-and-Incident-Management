@@ -280,7 +280,10 @@ def build_timeline(db: Session, incident: Incident) -> list[dict[str, Any]]:
             {
                 "kind": "risk",
                 "occurred_at": assessment.created_at,
-                "label": f"PRE-ML risk {assessment.risk_level} ({assessment.display_score})",
+                "label": (
+                    f"{assessment.calculation_mode} risk "
+                    f"{assessment.risk_level} ({assessment.display_score})"
+                ),
                 "event_type": assessment.risk_level,
                 "count": 1,
                 "details": {

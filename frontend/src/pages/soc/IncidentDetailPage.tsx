@@ -1,7 +1,9 @@
 import {
   Alert,
   Button,
-  CircularProgress,
+  Card,
+  CardContent,
+  Grid,
   MenuItem,
   Stack,
   TextField,
@@ -19,6 +21,14 @@ import {
   modelValueLabel,
   updateIncidentStatus,
 } from '../../api/soc'
+import { ConfirmDialog } from '../../components/common/ConfirmDialog'
+import { LoadingState } from '../../components/common/LoadingState'
+import { PageHeader } from '../../components/common/PageHeader'
+import { StatusBadge } from '../../components/common/StatusBadge'
+import { ShapFactors } from '../../components/ml/ShapFactors'
+import { RiskComponents } from '../../components/risk/RiskComponents'
+import { EventTimeline } from '../../components/timelines/EventTimeline'
+import { IncidentWorkflow } from '../../components/timelines/IncidentWorkflow'
 
 const NEXT_STATUSES = [
   'ASSIGNED',
@@ -47,6 +57,7 @@ export function IncidentDetailPage() {
   const [note, setNote] = useState('')
   const [status, setStatus] = useState('UNDER_INVESTIGATION')
   const [actionType, setActionType] = useState('LOCK_ACCOUNT')
+  const [confirmOpen, setConfirmOpen] = useState(false)
   const readOnly = user?.role === 'AUDITOR'
 
   useEffect(() => {
@@ -62,151 +73,183 @@ export function IncidentDetailPage() {
     return <Alert severity="error">{error}</Alert>
   }
   if (incident === null) {
-    return <CircularProgress aria-label="Loading incident" />
+    return <LoadingState label="Loading incident" />
   }
 
   async function onNote(event: FormEvent) {
     event.preventDefault()
-    if (incident === null) {
+    if (!incident) {
       return
     }
-    const current = incident
-    const created = await addIncidentNote(current.id, note)
-    setIncident({ ...current, notes: [...current.notes, created] })
+    const created = await addIncidentNote(incident.id, note)
+    setIncident({ ...incident, notes: [...incident.notes, created] })
     setNote('')
   }
 
+  const attackTimeline = incident.timeline.filter((item) => item.kind === 'event' || item.kind === 'event_summary' || item.kind === 'rule')
+  const workflowTimeline = incident.timeline.filter((item) => item.kind === 'alert' || item.kind === 'incident' || item.kind === 'risk')
+
   return (
     <Stack spacing={2}>
-      <Typography variant="h4" component="h1">
-        {incident.incident_code}
-      </Typography>
-      <Typography>{incident.title}</Typography>
-      <Typography>Employee: {incident.employee_code ?? 'Unknown'}</Typography>
-      <Typography>Threat: {incident.threat_type}</Typography>
-      <Typography>
-        Severity: {incident.severity} · Risk: {incident.risk_score}
-      </Typography>
-      <Typography>Status: {incident.status}</Typography>
-      <Typography>Assigned analyst: {incident.assigned_employee_code ?? 'Unassigned'}</Typography>
-      <Typography>Calculation mode: {incident.calculation_mode ?? 'PRE_ML'}</Typography>
-      <Typography>Rule Score: {incident.rule_score ?? 'n/a'}</Typography>
-      <Typography>Behaviour Score: {incident.behaviour_score ?? 'n/a'}</Typography>
-      <Typography>
-        ML Attack Score: {modelValueLabel(incident.ml_score, incident.rf_status)}
-      </Typography>
-      <Typography>
-        Random Forest Result: {incident.rf_prediction ?? modelValueLabel(null, incident.rf_status)}
-      </Typography>
-      <Typography>Random Forest Status: {incident.rf_status ?? 'PRE-ML mode'}</Typography>
-      <Typography>RF Model Version: {incident.rf_model_version ?? 'n/a'}</Typography>
-      <Typography>
-        Anomaly Risk: {modelValueLabel(incident.anomaly_score, incident.if_status)}
-      </Typography>
-      <Typography>Isolation Forest Status: {incident.if_status ?? 'PRE-ML mode'}</Typography>
-      <Typography>IF Model Version: {incident.if_model_version ?? 'n/a'}</Typography>
-      <Typography>
-        Raw Anomaly Score:{' '}
-        {incident.raw_anomaly_score === null ? 'n/a' : incident.raw_anomaly_score}
-      </Typography>
-      <Typography>Weighted Base Risk: {incident.base_risk ?? 'n/a'}</Typography>
-      <Typography>Final Risk: {incident.final_risk ?? incident.risk_score}</Typography>
-      <Typography>Supporting threats: {incident.supporting_threats.join(', ') || 'None'}</Typography>
-      <Typography variant="h6">SHAP Top Factors</Typography>
-      {incident.shap_top_factors.length === 0 ? (
-        <Typography>Model unavailable / PRE-ML mode</Typography>
-      ) : (
-        <Stack component="ul" spacing={0.5} sx={{ pl: 2 }}>
-          {incident.shap_top_factors.map((factor) => (
-            <Typography component="li" key={factor.feature}>
-              {factor.feature}: value {factor.value}, contribution {factor.contribution.toFixed(4)}
-            </Typography>
-          ))}
-        </Stack>
-      )}
-
-      <Typography variant="h6">Timeline</Typography>
-      <Stack spacing={0.5} component="ul" sx={{ pl: 2 }}>
-        {incident.timeline.map((item, index) => (
-          <Typography key={`${item.kind}-${index}`} component="li">
-            {item.label}
-            {item.count && item.count > 1 ? ` (${item.count})` : ''}
-          </Typography>
-        ))}
-      </Stack>
-
-      <Typography variant="h6">Investigation notes</Typography>
-      {incident.notes.length === 0 ? <Typography>No notes yet.</Typography> : null}
-      {incident.notes.map((row) => (
-        <Typography key={row.id}>{row.body}</Typography>
-      ))}
+      <PageHeader
+        kicker={incident.incident_code}
+        title={incident.title}
+        subtitle={`${incident.employee_code ?? 'Unknown'} · ${incident.threat_type}`}
+        action={<StatusBadge label={incident.risk_level ?? incident.severity} tone="risk" />}
+      />
+      <Grid container spacing={2}>
+        <Grid item xs={12} md={4}>
+          <Card>
+            <CardContent>
+              <RiskComponents
+                finalRisk={incident.final_risk ?? incident.risk_score}
+                riskLevel={incident.risk_level ?? incident.severity}
+                mlScore={incident.ml_score}
+                anomalyScore={incident.anomaly_score}
+                ruleScore={incident.rule_score}
+                behaviourScore={incident.behaviour_score}
+                rfStatus={incident.rf_status}
+                ifStatus={incident.if_status}
+              />
+            </CardContent>
+          </Card>
+        </Grid>
+        <Grid item xs={12} md={8}>
+          <Card sx={{ mb: 2 }}>
+            <CardContent>
+              <Typography variant="h6">Incident summary</Typography>
+              <Typography>Status: {incident.status}</Typography>
+              <Typography>Assigned analyst: {incident.assigned_employee_code ?? 'Unassigned'}</Typography>
+              <Typography>Calculation mode: {incident.calculation_mode ?? 'PRE_ML'}</Typography>
+              <Typography>Supporting threats: {incident.supporting_threats.join(', ') || 'None'}</Typography>
+            </CardContent>
+          </Card>
+          <Card sx={{ mb: 2 }}>
+            <CardContent>
+              <Typography variant="h6" sx={{ mb: 1 }}>
+                ML evidence
+              </Typography>
+              <Typography>Random Forest Result: {incident.rf_prediction ?? modelValueLabel(null, incident.rf_status)}</Typography>
+              <Typography>Random Forest Status: {incident.rf_status ?? 'PRE-ML mode'}</Typography>
+              <Typography>RF Model Version: {incident.rf_model_version ?? 'n/a'}</Typography>
+              <Typography>Isolation Forest Status: {incident.if_status ?? 'PRE-ML mode'}</Typography>
+              <Typography>IF Model Version: {incident.if_model_version ?? 'n/a'}</Typography>
+            </CardContent>
+          </Card>
+          <Card>
+            <CardContent>
+              <ShapFactors factors={incident.shap_top_factors} />
+            </CardContent>
+          </Card>
+        </Grid>
+        <Grid item xs={12} md={6}>
+          <Card>
+            <CardContent>
+              <Typography variant="h6" sx={{ mb: 1.5 }}>
+                Attack timeline
+              </Typography>
+              <EventTimeline items={attackTimeline} />
+            </CardContent>
+          </Card>
+        </Grid>
+        <Grid item xs={12} md={6}>
+          <Card>
+            <CardContent>
+              <IncidentWorkflow status={incident.status} />
+              <Typography variant="h6" sx={{ mt: 2, mb: 1 }}>
+                Investigation timeline
+              </Typography>
+              <EventTimeline items={workflowTimeline} />
+            </CardContent>
+          </Card>
+        </Grid>
+        <Grid item xs={12} md={6}>
+          <Card>
+            <CardContent>
+              <Typography variant="h6">Analyst notes</Typography>
+              {incident.notes.length === 0 ? <Typography>No notes yet.</Typography> : null}
+              {incident.notes.map((row) => (
+                <Typography key={row.id}>{row.body}</Typography>
+              ))}
+            </CardContent>
+          </Card>
+        </Grid>
+        <Grid item xs={12} md={6}>
+          <Card>
+            <CardContent>
+              <Typography variant="h6">Response actions</Typography>
+              {incident.actions.length === 0 ? <Typography>No recommended actions yet.</Typography> : null}
+              {incident.actions.map((action) => (
+                <Typography key={action.id}>
+                  {action.action_type} · {action.status}
+                </Typography>
+              ))}
+            </CardContent>
+          </Card>
+        </Grid>
+      </Grid>
 
       {!readOnly ? (
-        <Stack spacing={2}>
-          <Button
-            variant="outlined"
-            onClick={() => {
-              if (!user) {
-                return
-              }
-              void assignIncident(incident.id, user.id).then(setIncident)
-            }}
-          >
-            Assign to me
-          </Button>
-          <Stack component="form" spacing={1} onSubmit={(event) => void onNote(event)}>
-            <TextField
-              label="Investigation note"
-              value={note}
-              onChange={(e) => setNote(e.target.value)}
-              required
-            />
-            <Button type="submit" variant="contained">
-              Add note
-            </Button>
-          </Stack>
-          <TextField
-            select
-            label="Next status"
-            value={status}
-            onChange={(e) => setStatus(e.target.value)}
-          >
-            {NEXT_STATUSES.map((value) => (
-              <MenuItem key={value} value={value}>
-                {value}
-              </MenuItem>
-            ))}
-          </TextField>
-          <Button
-            variant="contained"
-            onClick={() => {
-              void updateIncidentStatus(incident.id, status).then(setIncident)
-            }}
-          >
-            Update status
-          </Button>
-          <TextField
-            select
-            label="Recommended action"
-            value={actionType}
-            onChange={(e) => setActionType(e.target.value)}
-          >
-            {ACTIONS.map((value) => (
-              <MenuItem key={value} value={value}>
-                {value}
-              </MenuItem>
-            ))}
-          </TextField>
-          <Button
-            variant="outlined"
-            onClick={() => {
-              void addIncidentAction(incident.id, actionType)
-            }}
-          >
-            Record recommended action
-          </Button>
-        </Stack>
+        <Card>
+          <CardContent>
+            <Stack spacing={2}>
+              <Button
+                variant="outlined"
+                onClick={() => {
+                  if (!user) {
+                    return
+                  }
+                  void assignIncident(incident.id, user.id).then(setIncident)
+                }}
+              >
+                Assign to me
+              </Button>
+              <Stack component="form" spacing={1} onSubmit={(event) => void onNote(event)}>
+                <TextField
+                  label="Investigation note"
+                  value={note}
+                  onChange={(e) => setNote(e.target.value)}
+                  required
+                />
+                <Button type="submit" variant="contained">
+                  Add note
+                </Button>
+              </Stack>
+              <TextField select label="Next status" value={status} onChange={(e) => setStatus(e.target.value)}>
+                {NEXT_STATUSES.map((value) => (
+                  <MenuItem key={value} value={value}>
+                    {value}
+                  </MenuItem>
+                ))}
+              </TextField>
+              <Button variant="contained" onClick={() => void updateIncidentStatus(incident.id, status).then(setIncident)}>
+                Update status
+              </Button>
+              <TextField select label="Recommended action" value={actionType} onChange={(e) => setActionType(e.target.value)}>
+                {ACTIONS.map((value) => (
+                  <MenuItem key={value} value={value}>
+                    {value}
+                  </MenuItem>
+                ))}
+              </TextField>
+              <Button variant="outlined" onClick={() => setConfirmOpen(true)}>
+                Record recommended action
+              </Button>
+            </Stack>
+          </CardContent>
+        </Card>
       ) : null}
+      <ConfirmDialog
+        open={confirmOpen}
+        title="Record recommended action"
+        body={`Record ${actionType} as a recommended action. Sensitive execution still requires existing Admin approval or safe simulation.`}
+        confirmLabel="Record action"
+        onClose={() => setConfirmOpen(false)}
+        onConfirm={() => {
+          void addIncidentAction(incident.id, actionType)
+          setConfirmOpen(false)
+        }}
+      />
     </Stack>
   )
 }
