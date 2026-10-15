@@ -53,8 +53,8 @@ def record_demo_event(
 
 
 def seed_account_takeover_events(db: Session, user_id: int) -> SecurityEvent:
-    """18 failed logins, 03:00 success, unknown device, new location, admin, 650 downloads."""
-    login_at = datetime(2026, 8, 18, 3, 0, tzinfo=IST).astimezone(UTC)
+    """18 failed logins, success, unknown device, new location, admin, 650 downloads."""
+    login_at = datetime.now(UTC) - timedelta(minutes=5)
     for i in range(18):
         record_demo_event(
             db,
@@ -107,7 +107,7 @@ def seed_account_takeover_events(db: Session, user_id: int) -> SecurityEvent:
 
 def seed_low_and_slow_events(db: Session, user_id: int) -> tuple[SecurityEvent, int]:
     """144 INTERNAL downloads over 8 hours, max 4 per 10 minutes."""
-    start = datetime(2026, 9, 9, 9, 0, tzinfo=IST).astimezone(UTC)
+    start = datetime.now(UTC) - timedelta(hours=8)
     total = 0
     last_download = None
     for hour in range(8):
