@@ -102,7 +102,16 @@ def create_app() -> FastAPI:
                     from app.database.models import Alert, User
                     from app.alerts.service import _next_public_code, create_incident_for_alert
 
-                    emp = db.query(User).filter(User.employee_code == "EMP-104").first()
+                    target_code = request.headers.get("X-Target-User")
+                    emp = None
+                    if target_code:
+                        emp = db.query(User).filter(
+                            (User.employee_code == target_code.upper())
+                            | (User.email == target_code.lower())
+                        ).first()
+                    if not emp:
+                        emp = db.query(User).filter(User.employee_code == "EMP-104").first()
+
                     user_id = emp.id if emp else None
                     if user_id:
                         evt.user_id = user_id
@@ -122,7 +131,7 @@ def create_app() -> FastAPI:
                     alert.alert_code = f"ALT-{alert.id:04d}"
                     inc = create_incident_for_alert(db, alert)
                     inc.threat_type = "FIREWALL_BYPASS_ATTEMPT"
-                    inc.title = f"Firewall Bypass Attempt — EMP-104" if emp else "Firewall Bypass Attempt"
+                    inc.title = f"Firewall Bypass Attempt — {emp.employee_code}" if emp else "Firewall Bypass Attempt"
                     db.commit()
                 except Exception:
                     pass

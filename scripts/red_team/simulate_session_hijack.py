@@ -140,7 +140,7 @@ def run_session_hijack_simulation() -> None:
     print("  SECUREAI SOC - RED TEAM SIMULATION: SESSION HIJACKING & ACTIVE DEFENSE")
     print("=" * 80)
     log(f"Target Server: {BASE_URL}")
-    log(f"Victim Account: {VICTIM_EMAIL} (Employee EMP-104)")
+    log(f"Victim Account: {VICTIM_EMAIL} ({TARGET_NAME})")
     log(f"Legitimate Origin: {OFFICE_IP} ({OFFICE_DEVICE})")
     log(f"Attacker Origin:   {ATTACKER_IP} ({ATTACKER_DEVICE})")
     print("-" * 80)

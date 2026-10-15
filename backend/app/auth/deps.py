@@ -121,10 +121,27 @@ def require_authenticated_user(
 
         # Ingest directly into the detection pipeline so Alert & Incident appear on the Analyst Dashboard
         try:
-            from app.detection.service import process_security_event
-            process_security_event(db, evt.id)
+            from app.database.models import Alert
+            from app.alerts.service import _next_public_code, create_incident_for_alert
+
+            alert = Alert(
+                alert_code=_next_public_code(db, Alert, "alert_code", "ALT"),
+                event_id=evt.id,
+                user_id=user.id,
+                threat_type="SESSION_HIJACK_BLOCKED",
+                risk_score=100,
+                severity="CRITICAL",
+                status="ESCALATED",
+            )
+            db.add(alert)
+            db.flush()
+            alert.alert_code = f"ALT-{alert.id:04d}"
+            inc = create_incident_for_alert(db, alert)
+            inc.threat_type = "SESSION_HIJACK_BLOCKED"
+            inc.title = f"Session Hijack Attempt — {user.employee_code}"
+            db.commit()
         except Exception:
-            pass
+            db.rollback()
 
         unauthorized(
             "SESSION_HIJACK_BLOCKED",

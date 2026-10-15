@@ -33,6 +33,10 @@ BASE_URL = "http://127.0.0.1:8000"
 HACKER_IP = "198.51.100.89"
 HACKER_DEVICE = "KALI-PENTEST-RECON"
 
+TARGET_EMPLOYEE = sys.argv[1].upper() if len(sys.argv) > 1 else "EMP-104"
+if TARGET_EMPLOYEE.startswith("EMP") and "-" not in TARGET_EMPLOYEE:
+    TARGET_EMPLOYEE = f"EMP-{TARGET_EMPLOYEE[3:]}"
+
 
 def log(msg: str) -> None:
     now = datetime.now().strftime("%H:%M:%S")
@@ -46,6 +50,7 @@ def http_request(
     client_ip: str | None = None,
     device_id: str | None = None,
     bypass_waf: bool = False,
+    target_user: str | None = None,
     data: dict | None = None,
 ) -> tuple[int, dict | str]:
     url = f"{BASE_URL}{path}"
@@ -58,6 +63,8 @@ def http_request(
         headers["X-Device-Id"] = device_id
     if bypass_waf:
         headers["X-Bypass-Firewall"] = "true"
+    if target_user:
+        headers["X-Target-User"] = target_user
 
     payload = json.dumps(data).encode("utf-8") if data else None
     req = urllib.request.Request(url, data=payload, headers=headers, method=method)
@@ -132,6 +139,7 @@ def run_firewall_bypass_simulation() -> None:
         client_ip=HACKER_IP,
         device_id=HACKER_DEVICE,
         bypass_waf=True,  # Circumvented the firewall!
+        target_user=TARGET_EMPLOYEE,
     )
 
     # -------------------------------------------------------------------------
