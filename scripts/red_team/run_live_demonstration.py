@@ -101,6 +101,12 @@ def run_attack_5() -> None:
     subprocess.run([str(PYTHON_EXE), str(target)])
 
 
+def run_attack_6() -> None:
+    print("\n[*] Launching Attack 6: Firewall Reconnaissance, WAF Block & Origin Shield Bypass Defense...")
+    target = SCRIPTS_DIR / "simulate_firewall_bypass.py"
+    subprocess.run([str(PYTHON_EXE), str(target)])
+
+
 def menu() -> None:
     while True:
         banner()
@@ -109,12 +115,13 @@ def menu() -> None:
         print("  [2] Attack 2: Application-Layer Firewall Bypass & API Reconnaissance")
         print("  [3] Attack 3: Full Account Takeover Sequence (EMP-104 Scenario)")
         print("  [4] Attack 4: Live Session Hijacking & Zero-Trust Session Defense")
-        print("  [5] Attack 5: Real Credentials Test (Genuine New Device vs. Hacker Compromise)")
-        print("  [6] Run All Scenarios in Sequence")
-        print("  [7] Check System Health & URLs")
+        print("  [5] Attack 5: Real Credentials Test (Genuine User vs. Hacker with Real Password)")
+        print("  [6] Attack 6: Firewall Reconnaissance, WAF Block & Origin Shield Defense")
+        print("  [7] Run All Scenarios in Sequence")
+        print("  [8] Check System Health & URLs")
         print("  [0] Exit")
         print("-" * 75)
-        choice = input("Enter choice [0-7]: ").strip()
+        choice = input("Enter choice [0-8]: ").strip()
 
         if choice == "1":
             run_attack_1()
@@ -127,18 +134,21 @@ def menu() -> None:
         elif choice == "5":
             run_attack_5()
         elif choice == "6":
+            run_attack_6()
+        elif choice == "7":
             run_attack_1()
             run_attack_2()
             run_attack_3()
             run_attack_4()
             run_attack_5()
-        elif choice == "7":
+            run_attack_6()
+        elif choice == "8":
             check_status()
         elif choice == "0":
             print("\nExiting demonstration console. Goodbye!")
             break
         else:
-            print("Invalid choice, please select 0-7.")
+            print("Invalid choice, please select 0-8.")
         input("\nPress [ENTER] to return to menu...")
 
 
@@ -146,7 +156,7 @@ def main() -> None:
     parser = argparse.ArgumentParser(description="SecureAI SOC Live Demonstration Runner")
     parser.add_argument(
         "--attack",
-        choices=["1", "2", "3", "4", "5", "all", "check"],
+        choices=["1", "2", "3", "4", "5", "6", "all", "check"],
         help="Run attack directly without menu",
     )
     args = parser.parse_args()
@@ -166,6 +176,9 @@ def main() -> None:
     elif args.attack == "5":
         banner()
         run_attack_5()
+    elif args.attack == "6":
+        banner()
+        run_attack_6()
     elif args.attack == "all":
         banner()
         run_attack_1()
@@ -173,6 +186,7 @@ def main() -> None:
         run_attack_3()
         run_attack_4()
         run_attack_5()
+        run_attack_6()
     elif args.attack == "check":
         banner()
         check_status()
