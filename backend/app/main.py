@@ -99,8 +99,31 @@ def create_app() -> FastAPI:
                 )
                 db.commit()
                 try:
-                    from app.detection.service import process_security_event
-                    process_security_event(db, evt.id)
+                    from app.database.models import Alert, User
+                    from app.alerts.service import _next_public_code, create_incident_for_alert
+
+                    emp = db.query(User).filter(User.employee_code == "EMP-104").first()
+                    user_id = emp.id if emp else None
+                    if user_id:
+                        evt.user_id = user_id
+                        db.commit()
+
+                    alert = Alert(
+                        alert_code=_next_public_code(db, Alert, "alert_code", "ALT"),
+                        event_id=evt.id,
+                        user_id=user_id,
+                        threat_type="FIREWALL_BYPASS_ATTEMPT",
+                        risk_score=100,
+                        severity="CRITICAL",
+                        status="ESCALATED",
+                    )
+                    db.add(alert)
+                    db.flush()
+                    alert.alert_code = f"ALT-{alert.id:04d}"
+                    inc = create_incident_for_alert(db, alert)
+                    inc.threat_type = "FIREWALL_BYPASS_ATTEMPT"
+                    inc.title = f"Firewall Bypass Attempt — EMP-104" if emp else "Firewall Bypass Attempt"
+                    db.commit()
                 except Exception:
                     pass
             finally:

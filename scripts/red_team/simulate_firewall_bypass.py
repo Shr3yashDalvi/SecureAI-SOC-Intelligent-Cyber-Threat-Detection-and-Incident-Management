@@ -184,8 +184,10 @@ def run_firewall_bypass_simulation() -> None:
                 print(f"  * Threat Type:       {latest_alert.threat_type}")
                 print(f"  * Risk Score:        {latest_alert.risk_score} / 100")
                 print(f"  * Status:            {latest_alert.status}")
+                print(f"  * Created:           {latest_alert.created_at}")
                 if latest_alert.incident:
                     print(f"  * Escalated Incident:{latest_alert.incident.incident_code} (Status: {latest_alert.incident.status})")
+                    print(f"  * Incident Created:  {latest_alert.incident.created_at}")
                 print("-" * 80)
         db.close()
     except Exception as exc:
