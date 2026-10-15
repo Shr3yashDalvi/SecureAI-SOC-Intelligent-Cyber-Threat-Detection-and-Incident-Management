@@ -27,11 +27,62 @@ if str(BACKEND_DIR) not in sys.path:
 
 BASE_URL = "http://127.0.0.1:8000"
 
-# Legitimate Corporate Client Context
-VICTIM_EMAIL = "emp104@demo.local"
-VICTIM_PASSWORD = "Emp104Pass!"
-OFFICE_IP = "192.168.1.104"
-OFFICE_DEVICE = "EMP-104-WORKSTATION"
+# =============================================================================
+# AVAILABLE DEMO ACCOUNTS (Change VICTIM_KEY or run with argument: e.g. emp101)
+# =============================================================================
+AVAILABLE_ACCOUNTS = {
+    "emp104": {
+        "email": "emp104@demo.local",
+        "password": "Emp104Pass!",
+        "ip": "192.168.1.104",
+        "device": "EMP-104-WORKSTATION",
+        "name": "Employee 104 (Operations)",
+        "route": "/api/v1/portal/me",
+    },
+    "emp101": {
+        "email": "emp101@demo.local",
+        "password": "Emp101Pass!",
+        "ip": "192.168.1.101",
+        "device": "FINANCE-LAPTOP-101",
+        "name": "Priya Sharma (Finance)",
+        "route": "/api/v1/portal/me",
+    },
+    "emp102": {
+        "email": "emp102@demo.local",
+        "password": "Emp102Pass!",
+        "ip": "192.168.1.102",
+        "device": "DEV-MACBOOK-102",
+        "name": "Rohan Mehta (Engineering)",
+        "route": "/api/v1/portal/me",
+    },
+    "emp103": {
+        "email": "emp103@demo.local",
+        "password": "Emp103Pass!",
+        "ip": "192.168.1.103",
+        "device": "HR-THINKPAD-103",
+        "name": "Ananya Iyer (Human Resources)",
+        "route": "/api/v1/portal/me",
+    },
+    "admin": {
+        "email": "admin@demo.local",
+        "password": "AdminPass123!",
+        "ip": "10.0.0.15",
+        "device": "ADMIN-WORKSTATION-01",
+        "name": "Demo Admin (System Admin)",
+        "route": "/api/v1/admin/probe",
+    },
+}
+
+# Default Target (You can change this key manually or pass argument: python simulate_session_hijack.py emp101)
+TARGET_KEY = sys.argv[1].lower() if len(sys.argv) > 1 and sys.argv[1].lower() in AVAILABLE_ACCOUNTS else "emp104"
+SELECTED = AVAILABLE_ACCOUNTS[TARGET_KEY]
+
+VICTIM_EMAIL = SELECTED["email"]
+VICTIM_PASSWORD = SELECTED["password"]
+OFFICE_IP = SELECTED["ip"]
+OFFICE_DEVICE = SELECTED["device"]
+TARGET_NAME = SELECTED["name"]
+TARGET_ROUTE = SELECTED["route"]
 
 # Attacker Context (Rogue Machine)
 ATTACKER_IP = "198.51.100.89"
@@ -136,11 +187,11 @@ def run_session_hijack_simulation() -> None:
     print()
     log("[PHASE 3] Attacker Replaying Stolen Token from Rogue Machine...")
     log(f"   [+] Connection switched to Attacker IP: {ATTACKER_IP} | Device: {ATTACKER_DEVICE}")
-    log("   [*] Attacker sends Request #1: GET /api/v1/portal/me using the stolen JWT...")
+    log(f"   [*] Attacker sends Request #1: GET {TARGET_ROUTE} using the stolen JWT...")
 
-    # Attacker tries to access the portal
+    # Attacker tries to access the resource
     status, me_res = http_request(
-        "/api/v1/portal/me",
+        TARGET_ROUTE,
         method="GET",
         token=stolen_token,
         client_ip=ATTACKER_IP,
