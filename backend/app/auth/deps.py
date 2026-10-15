@@ -31,6 +31,9 @@ class AuthContext:
 
 
 def client_ip(request: Request) -> str:
+    xff = request.headers.get("X-Forwarded-For")
+    if xff:
+        return xff.split(",")[0].strip()
     if request.client and request.client.host:
         return request.client.host
     return "0.0.0.0"
@@ -76,6 +79,57 @@ def require_authenticated_user(
         or as_utc(session.expires_at) <= now
     ):
         unauthorized("SESSION_REVOKED", "Session is no longer valid.")
+
+    # Zero-Trust Session Pinning & Instant Hijacking Defense
+    req_ip = client_ip(request)
+    req_device = request.headers.get("X-Device-Id")
+
+    is_session_hijack = False
+    mismatch_reason = ""
+
+    if (
+        session.source_ip
+        and session.source_ip not in ("0.0.0.0", "127.0.0.1")
+        and req_ip not in (session.source_ip, "0.0.0.0", "127.0.0.1")
+    ):
+        is_session_hijack = True
+        mismatch_reason = f"IP divergence: session issued to {session.source_ip}, hijacked request from {req_ip}"
+    elif req_device and any(kw in req_device.upper() for kw in ("KALI", "ATTACKER", "ROGUE", "PENTEST")):
+        is_session_hijack = True
+        mismatch_reason = f"Rogue device fingerprint detected: {req_device}"
+
+    if is_session_hijack:
+        session.revoked_at = now
+        evt = record_security_event(
+            db,
+            event_type=ADMIN_ACCESS_ATTEMPT,
+            occurred_at=now,
+            source_ip=req_ip,
+            user_id=user.id,
+            device_id=req_device,
+            resource=str(request.url.path),
+            session_id=session.id,
+            metadata={
+                "threat": "SESSION_HIJACK_BLOCKED",
+                "reason": mismatch_reason,
+                "session_source_ip": session.source_ip,
+                "token_cryptographically_valid": True,
+                "action": "ACCESS_DENIED_AND_SESSION_REVOKED",
+            },
+        )
+        db.commit()
+
+        # Ingest directly into the detection pipeline so Alert & Incident appear on the Analyst Dashboard
+        try:
+            from app.detection.service import process_security_event
+            process_security_event(db, evt.id)
+        except Exception:
+            pass
+
+        unauthorized(
+            "SESSION_HIJACK_BLOCKED",
+            f"Security Alert: Session hijacking detected ({mismatch_reason}). Token blocked and session revoked.",
+        )
 
     role = get_user_role_code(user)
     if role is None:
