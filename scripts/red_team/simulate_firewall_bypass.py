@@ -164,40 +164,34 @@ def run_firewall_bypass_simulation() -> None:
     time.sleep(0.5)
 
     try:
-        from app.database.session import SessionLocal
-        from app.database.models import Alert, Incident, SecurityEvent
-
-        db = SessionLocal()
-        event = (
-            db.query(SecurityEvent)
-            .filter(SecurityEvent.source_ip == HACKER_IP)
-            .order_by(SecurityEvent.id.desc())
-            .first()
+        a_status, a_res = http_request(
+            "/api/v1/auth/login",
+            method="POST",
+            data={
+                "email": "analyst@demo.local",
+                "password": "AnalystPass123!",
+                "device_id": "SOC-ANALYST-TERMINAL",
+            },
         )
-
-        if event:
-            meta = event.event_metadata or {}
-            log(f">> Security Event Logged: Event #{event.id} ({event.event_type}) on {event.resource}")
-            log(f"   * Threat Type:          {meta.get('threat', 'FIREWALL_BYPASS_ATTEMPT')}")
-            log(f"   * Bypass Technique:     {meta.get('technique', 'DIRECT_ORIGIN_ACCESS')}")
-            log(f"   * Perimeter Status:     {meta.get('perimeter_waf', 'CIRCUMVENTED')}")
-            log(f"   * Origin Shield Action: {meta.get('action', 'BLOCKED_BY_ORIGIN_SHIELD')}")
-
-            # Check for Alert created in PostgreSQL
-            latest_alert = db.query(Alert).order_by(Alert.id.desc()).first()
-            if latest_alert:
+        if a_status == 200 and isinstance(a_res, dict) and "access_token" in a_res:
+            analyst_jwt = a_res["access_token"]
+            inc_status, inc_list = http_request(
+                "/api/v1/incidents",
+                method="GET",
+                token=analyst_jwt,
+            )
+            if inc_status == 200 and isinstance(inc_list, list) and inc_list:
+                latest_inc = inc_list[0]
                 print("-" * 80)
-                print("  LIVE SOC ANALYST DASHBOARD ALERT REFLECTED IN POSTGRESQL:")
-                print(f"  * Alert ID:          {latest_alert.alert_code} (Severity: {latest_alert.severity})")
-                print(f"  * Threat Type:       {latest_alert.threat_type}")
-                print(f"  * Risk Score:        {latest_alert.risk_score} / 100")
-                print(f"  * Status:            {latest_alert.status}")
-                print(f"  * Created:           {latest_alert.created_at}")
-                if latest_alert.incident:
-                    print(f"  * Escalated Incident:{latest_alert.incident.incident_code} (Status: {latest_alert.incident.status})")
-                    print(f"  * Incident Created:  {latest_alert.incident.created_at}")
+                print("  LIVE SOC ANALYST DASHBOARD INCIDENT VERIFIED:")
+                print(f"  * Incident Code:      {latest_inc.get('incident_code')}")
+                print(f"  * Title:              {latest_inc.get('title')}")
+                print(f"  * Threat Type:        {latest_inc.get('threat_type')}")
+                print(f"  * Severity:           {latest_inc.get('severity')}")
+                print(f"  * Risk Score:         {latest_inc.get('risk_score')} / 100")
+                print(f"  * Status:             {latest_inc.get('status')}")
+                print(f"  * Real-Time Created:  {latest_inc.get('created_at')}")
                 print("-" * 80)
-        db.close()
     except Exception as exc:
         log(f"[!] Dashboard verification note: {exc}")
 
