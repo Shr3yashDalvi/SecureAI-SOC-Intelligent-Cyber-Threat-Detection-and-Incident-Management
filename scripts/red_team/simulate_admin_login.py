@@ -26,7 +26,13 @@ os.chdir(BACKEND_DIR)
 if str(BACKEND_DIR) not in sys.path:
     sys.path.insert(0, str(BACKEND_DIR))
 
-BASE_URL = "http://127.0.0.1:8000"
+SERVER_ARG = None
+for arg in sys.argv[1:]:
+    if ":" in arg or arg.count(".") == 3 or "localhost" in arg.lower():
+        SERVER_ARG = f"http://{arg}" if not arg.startswith("http") else arg
+        break
+
+BASE_URL = os.getenv("SECUREAI_SERVER_URL", SERVER_ARG or "http://127.0.0.1:8000")
 
 # Admin Profile
 ADMIN_EMAIL = "admin@demo.local"
