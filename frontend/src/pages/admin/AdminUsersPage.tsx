@@ -55,11 +55,34 @@ export function AdminUsersPage() {
               <TableCell>
                 <Chip size="small" label={user.is_active ? 'Active' : 'Inactive'} />
               </TableCell>
-              <TableCell>{user.is_locked ? 'Locked' : 'Unlocked'}</TableCell>
+              <TableCell>
+                {user.is_locked ? (
+                  <Chip label="LOCKED" color="error" size="small" sx={{ fontWeight: 700 }} />
+                ) : (
+                  <Chip label="Unlocked" color="success" variant="outlined" size="small" />
+                )}
+              </TableCell>
               <TableCell align="right">
-                <Button size="small" onClick={() => setTarget(user)}>
-                  {user.is_locked ? 'Unlock' : 'Lock'}
-                </Button>
+                {user.is_locked ? (
+                  <Button
+                    variant="contained"
+                    color="success"
+                    size="small"
+                    onClick={() => setTarget(user)}
+                    sx={{ fontWeight: 600 }}
+                  >
+                    Unlock Account
+                  </Button>
+                ) : (
+                  <Button
+                    variant="outlined"
+                    color="error"
+                    size="small"
+                    onClick={() => setTarget(user)}
+                  >
+                    Lock Account
+                  </Button>
+                )}
               </TableCell>
             </TableRow>
           ))}
