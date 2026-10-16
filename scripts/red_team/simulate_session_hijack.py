@@ -215,40 +215,34 @@ def run_session_hijack_simulation() -> None:
     time.sleep(0.5)
 
     try:
-        from app.database.session import SessionLocal
-        from app.database.models import Alert, Incident, SecurityEvent
-        from app.detection.service import process_security_event
-
-        db = SessionLocal()
-        # Find the latest hijack security event
-        event = (
-            db.query(SecurityEvent)
-            .filter(SecurityEvent.user_id == user_info.get("id"))
-            .order_by(SecurityEvent.id.desc())
-            .first()
+        a_status, a_res = http_request(
+            "/api/v1/auth/login",
+            method="POST",
+            data={
+                "email": "analyst@demo.local",
+                "password": "AnalystPass123!",
+                "device_id": "SOC-ANALYST-TERMINAL",
+            },
         )
-
-        if event:
-            meta = event.event_metadata or {}
-            log(f">> Security Event Logged: Event #{event.id} ({event.event_type}) on {event.resource}")
-            log(f"   * Threat Classification: {meta.get('threat', 'SESSION_HIJACK')}")
-            log(f"   * Hijack Reason:        {meta.get('reason', 'IP/Device Fingerprint Mismatch')}")
-            log(f"   * Stored Session IP:    {meta.get('session_source_ip')}")
-            log(f"   * Rogue Request IP:     {event.source_ip} ({event.device_id})")
-
-            # Check if Alert exists in PostgreSQL
-            latest_alert = db.query(Alert).filter(Alert.user_id == user_info.get("id")).order_by(Alert.id.desc()).first()
-            if latest_alert:
+        if a_status == 200 and isinstance(a_res, dict) and "access_token" in a_res:
+            analyst_jwt = a_res["access_token"]
+            inc_status, inc_list = http_request(
+                "/api/v1/incidents",
+                method="GET",
+                token=analyst_jwt,
+            )
+            if inc_status == 200 and isinstance(inc_list, list) and inc_list:
+                latest_inc = inc_list[0]
                 print("-" * 80)
-                print("  LIVE ANALYST DASHBOARD ALERT REFLECTED IN POSTGRESQL:")
-                print(f"  * Alert ID:          {latest_alert.alert_code} (Severity: {latest_alert.severity})")
-                print(f"  * Threat Type:       {latest_alert.threat_type}")
-                print(f"  * Risk Score:        {latest_alert.risk_score} / 100")
-                print(f"  * Status:            {latest_alert.status}")
-                if latest_alert.incident:
-                    print(f"  * Escalated Incident:{latest_alert.incident.incident_code} (Status: {latest_alert.incident.status})")
+                print("  LIVE SOC ANALYST DASHBOARD INCIDENT VERIFIED:")
+                print(f"  * Incident Code:      {latest_inc.get('incident_code')}")
+                print(f"  * Title:              {latest_inc.get('title')}")
+                print(f"  * Threat Type:        {latest_inc.get('threat_type')}")
+                print(f"  * Severity:           {latest_inc.get('severity')}")
+                print(f"  * Risk Score:         {latest_inc.get('risk_score')} / 100")
+                print(f"  * Status:             {latest_inc.get('status')}")
+                print(f"  * Real-Time Created:  {latest_inc.get('created_at')}")
                 print("-" * 80)
-        db.close()
     except Exception as exc:
         log(f"[!] Dashboard verification note: {exc}")
 
